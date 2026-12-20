@@ -753,6 +753,39 @@ function icShow(){
   return '🤫';
 }
 setInterval(() => { const el = document.getElementById('icnum'); if (el) { const t = icShow(); if (el.textContent !== t) el.textContent = t; } }, 100);
+/* ===== ضغطة أكيدة بكل مكان =====
+   المتصفح يضيّع الضغطة إذا الزر تحرك تحت الإصبع، أو الإصبع/الماوس زحف شوية، أو انرسمت الشاشة من جديد بنص الضغطة.
+   هنا نتذكر الزر اللي انضغط، وإذا ما وصلته الضغطة العادية نوصّلها إحنا، مرة وحدة بس */
+(() => {
+  const SEL = '[data-act],[data-ph]', NATIVE = 'input,select,textarea,a,summary,canvas';
+  let p = null, until = 0;
+  const key = el => el.tagName + JSON.stringify(el.dataset);
+  const live = q => { if (q.el.isConnected) return q.el; const k = key(q.el); return [...document.querySelectorAll(SEL)].filter(e => key(e) === k).map(e => { const r = e.getBoundingClientRect(); return [e, Math.hypot(r.left + r.width / 2 - q.cx, r.top + r.height / 2 - q.cy)]; }).sort((a, b) => a[1] - b[1]).map(x => x[0])[0]; };
+  const fire = q => { clearTimeout(q.h); if (p === q) p = null; const el = live(q); if (!el || el.disabled) return; until = Date.now() + 350; el.click(); };
+  document.addEventListener('pointerdown', e => {
+    if (p) clearTimeout(p.h); p = null; until = 0;
+    if (!e.isPrimary || e.button > 0 || !e.target.closest || e.target.closest(NATIVE)) return;
+    const el = e.target.closest(SEL); if (!el || el.disabled) return;
+    if (el.classList.contains('sheet-bg') && e.target !== el) return;
+    const r = el.getBoundingClientRect();
+    p = {el, r, x:e.clientX, y:e.clientY, cx:r.left + r.width / 2, cy:r.top + r.height / 2, h:0, up:false};
+  }, true);
+  document.addEventListener('pointerup', e => {
+    const q = p; if (!q || !e.isPrimary) return;
+    const m = 24, inside = e.clientX > q.r.left - m && e.clientX < q.r.right + m && e.clientY > q.r.top - m && e.clientY < q.r.bottom + m;
+    if (!inside && Math.hypot(e.clientX - q.x, e.clientY - q.y) > 30) { p = null; return; }
+    q.up = true; q.h = setTimeout(() => fire(q), 70);
+  }, true);
+  document.addEventListener('pointercancel', () => { p = null; }, true);
+  document.addEventListener('click', e => {
+    if (!e.isTrusted || !e.detail) return;                       // ضغطة من الكود أو لوحة المفاتيح
+    if (Date.now() < until) { e.preventDefault(); e.stopImmediatePropagation(); return; }   // وصلناها قبل شوية
+    const q = p; if (!q || !q.up) return;
+    const hit = e.target.closest && e.target.closest(SEL);
+    if (hit === q.el) { clearTimeout(q.h); p = null; return; }   // الضغطة العادية وصلت
+    e.preventDefault(); e.stopImmediatePropagation(); fire(q);
+  }, true);
+})();
 // أسهم المتاهة ترسل لحظة اللمس حتى تكون الحركة سريعة
 app.addEventListener('pointerdown', e => {
   const el = e.target.closest('[data-act="mz"]'); if (!el || !view || view.k !== 'maze') return;
