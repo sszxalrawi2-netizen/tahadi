@@ -576,6 +576,10 @@ button.bcell:active{transform:scale(.96)}
 @keyframes optshake{0%,100%{transform:none}20%{transform:translateX(-10px) rotate(-1.5deg)}40%{transform:translateX(9px) rotate(1.5deg)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
 @keyframes optwin{0%{transform:scale(1)}45%{transform:scale(1.1)}100%{transform:scale(1.03)}}
 .tiles-wrap{position:relative}
+.zoomw{width:min(100%,calc(33vh*var(--r)));aspect-ratio:var(--r);margin-inline:auto;border-radius:14px;overflow:hidden;background:#d9d2c5;border:1px solid var(--rim);box-shadow:0 8px 22px var(--shade);display:grid;place-items:center;line-height:0}
+.zoomw img{width:100%;height:100%;object-fit:cover;transform:scale(var(--b));animation:zoomout .9s cubic-bezier(.3,.7,.2,1);-webkit-user-drag:none;user-select:none;pointer-events:none}
+@keyframes zoomout{from{transform:scale(var(--a))}to{transform:scale(var(--b))}}
+.zoomerr{line-height:1.7;padding:18px;text-align:center;margin:0}
 .cover{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr)}
 .cover i{background:var(--felt-3);border:1px solid var(--felt-2);transition:opacity .45s}
 .cover i.off{opacity:0}
@@ -2027,6 +2031,8 @@ const ROUNDS = [
   {id:'tower', group:'تحديات تفاعلية', name:'برج الفريق 🏗️', desc:'كل جواب صح يعلّي برجكم، والغلط يهزه وممكن ينهار نصه', cats:G5_C, levels:[1,2,3], mult:1, type:'tower', count:() => 2 / NT()},
   {id:'rope', group:'تحديات تفاعلية', name:'شد الحبل 🪢', desc:'كل جواب صح يسحب الحبل يمّكم، والجواب السريع يسحب خطوتين', cats:G5_C, levels:[1,2,3], mult:1, type:'rope', count:() => 2 / NT()},
   {id:'conquer', group:'تحديات تفاعلية', name:'احتلال الخريطة 🗺️', desc:'جاوبوا عن الدولة فتصير بلون فريقكم، واللي يحتل أكثر يفوز', cats:['conquer'], levels:[1,2,3], mult:1, type:'conquer', count:() => 2 / NT()},
+  {id:'zoom', group:'ثقافة وذكاء', name:'زووم 🔍', desc:'صورة مقرّبة كلش تبتعد شوية شوية: حيوان، أكلة، معلم، أداة… منو يعرفها أبكر؟', cats:['zoom'], levels:[1,2,3], mult:1, type:'mcq'},
+  {id:'patient', group:'ثقافة وذكاء', name:'منو المريض؟ 🩺', desc:'حالة طبية تنكشف خطوة خطوة، والتشخيص المبكر نقاطه أعلى', cats:['patient'], levels:[1,2,3], mult:1, type:'mcq'},
   {id:'witness', group:'تحديات تفاعلية', name:'شاهد عيان 👁️', desc:'مشهد شارع بيه تفاصيل هواية يطلع ثواني ويختفي، وبعدها سؤال تحقيق عن تفصيلة وحدة', cats:['witness'], levels:[1,2,3], mult:1, type:'mcq'},
   {id:'look', group:'تحديات تفاعلية', name:'ركّز جيداً', desc:'صورة أو مقطع يظهر ثواني ثم يختفي، وبعدها يأتي السؤال', cats:['look'], levels:[1,2,3], mult:1, type:'mcq'},
   {id:'buzz', group:'تحديات تفاعلية', name:'سباق الجرس', desc:'كل لاعب يضغط الجرس من جواله، وأسرع واحد يجاوب لحاله', cats:['general','capitals','football'], levels:[1,2], mult:1, type:'buzz'},
@@ -2114,6 +2120,8 @@ const ROUND_GUIDE = {
   describe:{p:'لازم 2 بكل فريق على الأقل', pt:2, t:'5–8 د', tags:'😂 ضحك · 🗣️ كلام', how:'واحد من الفريق يشوف الكلمات ويشرحها لجماعته بدون ما يكولها، وعنده 60 ثانية.', warn:'إذا الفريق شخص واحد ما تنلعب، لأن ماكو أحد يخمّن.'},
   draw:{p:'لازم 2 بكل فريق على الأقل', pt:2, t:'5–8 د', tags:'😂 ضحك · 🎨 رسم', how:'واحد يرسم الكلمة بإصبعه على التابلت، وجماعته يخمّنون.', warn:'إذا الفريق شخص واحد ما تنلعب.'},
   memory:{p:G_ANY, pt:1, t:'5 د', tags:'🧠 ذاكرة', how:'12 كلمة تطلع 20 ثانية وتختفي، وبعدها اذكروا اللي تتذكرونه.'},
+  zoom:{p:G_ANY, pt:1, t:'5 د', tags:'🔍 ملاحظة · 🌐 نت', how:'تطلع صورة مقرّبة 8 مرات، وكل ما تبعّدوها تنزل النقاط من 300 إلى 100. بيها حيوانات وأكلات وثمار ومعالم وأدوات طبية وأشياء من البيت.', warn:'الصور تجي من النت، فلازم التابلت يكون متصل.'},
+  patient:{p:G_ANY, pt:1, t:'7 د', tags:'🩺 طب', how:'تنكشف معلومات المريض وحدة وحدة: الشكوى، التاريخ، الفحص، التحليل، الأشعة. جاوبوا أبكر حتى تاخذون نقاط أكثر، وإذا غلطتوا الخصم يقدر يسرقها.'},
   witness:{p:G_ANY, pt:1, t:'5 د', tags:'👁️ تركيز · 🕵️ تحقيق', how:'يطلع مشهد شارع بيه ناس وسيارة ومحل وساعة وإشارة مرور، ثواني ويختفي. بعدها يسألكم المحقق عن تفصيلة وحدة: رقم اللوحة، لون قميص واحد، كم الساعة… ما تعرفون شنو راح ينسأل، فركّزوا على كلشي.'},
   look:{p:G_ANY, pt:1, t:'5 د', tags:'👀 تركيز', how:'صورة أو مقطع يطلع ثواني ويختفي، وبعدها سؤال عنه.'},
   buzz:{p:G_ANY, pt:1, t:'5 د', tags:'⚡ سرعة', how:'كل لاعب يضغط الجرس من جواله، وأول واحد يضغط هو اللي يجاوب لحاله بدون مساعدة فريقه. إذا ماكو جوالات، الفريقين يضغطون أزرارهم على التابلت.'},
@@ -2169,7 +2177,7 @@ function guideFit(r){
   if (TEAM_TYPES.includes(r.type) && (!a || !b)) return {tone:'no', text:'⚠️ تحتاج لاعب متصل من كل فريق'};
   return {tone:'ok', text:`✅ تنفع لعددكم (${a} مقابل ${b})${a !== b && g.warn && /نفس العدد|الأكبر/.test(g.warn) ? ' · ⚖️ الفريقين مو متساويين' : ''}`};
 }
-const CAT_NAMES = {safe:'الخزنة', conquer:'احتلال الخريطة', abbr:'الاختصارات', witness:'شاهد عيان', geomap:'على الخريطة', wiki:'ويكيبيديا', hex:'خلايا الحروف', rule:'القاعدة السرية', match:'أعواد الكبريت', brands:'ماركات وشعارات', babhara:'باب الحارة', shapes:'كم مثلث؟', snum:'الرقم السري', relay:'التتابع', iclock:'الساعة الداخلية', maze:'المتاهة الجماعية', escape:'غرفة الهروب', target:'هدف الأرقام', secret:'الشخصية السرية', tmap:'خريطة الكنز', wordle:'الكلمة المخفية', chain:'سلسلة الفريق', cipher:'شفرة الأرقام', scale:'الميزان', alike:'فكّر مثل الجماعة', wrote:'منو كتبها؟', tclock:'عدّاد في رأسك', truth:'حقيقتان وكذبة', logic:'ألغاز المنطق', seqs:'المتتاليات', calc:'الحاسبة البشرية', anagram:'الحروف المبعثرة', odd:'الدخيل', spy:'الجاسوس', liar:'الكذّاب', who:'منو أكثر واحد؟', react:'ردّة الفعل', look:'ركّز', links:'الرابط المشترك', draw:'ارسمها', memory:'الذاكرة', bomb:'القنبلة', auction:'المزاد', reverse:'بالمقلوب', describe:'وصّف', order:'رتّب', rapid:'صح أم خطأ', general:'معلومات عامة', whoami:'من أنا؟', iq:'ذكاء', flags:'أعلام', flagcolors:'ألوان الأعلام', capitals:'جغرافيا', football:'كرة قدم', players:'من هو اللاعب', career:'مسيرة لاعب', lists:'عدّد', closest:'الأقرب يفوز'};
+const CAT_NAMES = {zoom:'زووم', patient:'منو المريض؟', safe:'الخزنة', conquer:'احتلال الخريطة', abbr:'الاختصارات', witness:'شاهد عيان', geomap:'على الخريطة', wiki:'ويكيبيديا', hex:'خلايا الحروف', rule:'القاعدة السرية', match:'أعواد الكبريت', brands:'ماركات وشعارات', babhara:'باب الحارة', shapes:'كم مثلث؟', snum:'الرقم السري', relay:'التتابع', iclock:'الساعة الداخلية', maze:'المتاهة الجماعية', escape:'غرفة الهروب', target:'هدف الأرقام', secret:'الشخصية السرية', tmap:'خريطة الكنز', wordle:'الكلمة المخفية', chain:'سلسلة الفريق', cipher:'شفرة الأرقام', scale:'الميزان', alike:'فكّر مثل الجماعة', wrote:'منو كتبها؟', tclock:'عدّاد في رأسك', truth:'حقيقتان وكذبة', logic:'ألغاز المنطق', seqs:'المتتاليات', calc:'الحاسبة البشرية', anagram:'الحروف المبعثرة', odd:'الدخيل', spy:'الجاسوس', liar:'الكذّاب', who:'منو أكثر واحد؟', react:'ردّة الفعل', look:'ركّز', links:'الرابط المشترك', draw:'ارسمها', memory:'الذاكرة', bomb:'القنبلة', auction:'المزاد', reverse:'بالمقلوب', describe:'وصّف', order:'رتّب', rapid:'صح أم خطأ', general:'معلومات عامة', whoami:'من أنا؟', iq:'ذكاء', flags:'أعلام', flagcolors:'ألوان الأعلام', capitals:'جغرافيا', football:'كرة قدم', players:'من هو اللاعب', career:'مسيرة لاعب', lists:'عدّد', closest:'الأقرب يفوز'};
 const LEVEL_POINTS = {1:100, 2:200, 3:300};
 const LEVEL_NAMES = {1:'سهل', 2:'متوسط', 3:'صعب'};
 // المستويات المختارة (4 = مستحيلة: أسئلة صعبة بدون خيارات وبوقت أقصر)
@@ -2178,6 +2186,8 @@ const tierLv = () => [...new Set(TIERS().map(x => Math.min(3, x)))].sort();
 const nearLv = l => tierLv().includes(l) ? l : tierLv().slice().sort((a, b) => Math.abs(a - l) - Math.abs(b - l))[0];
 const IMP_TIME = .6;
 const CLUE_POINTS = [300, 200, 150, 100];
+const CLUE5 = [300, 250, 200, 150, 100];   // زووم ومنو المريض: خمس مراحل
+const cpOf = q => q && (q.zoom || q.cat === 'patient') ? CLUE5 : CLUE_POINTS;
 const LIST_PER = 50, LIST_TIME = 60, NUM_TIME = 30;
 const ORDER_PER = 50, ORDER_BONUS = 100, RAPID_PER = 30, RAPID_TIME = 45;
 const DESCRIBE_PER = 50, DESCRIBE_TIME = 60;
@@ -2250,6 +2260,8 @@ const CAT_PATHS = {
   match:'<path d="M7 21 17 5"/><circle cx="17.5" cy="4.5" r="1.8"/><path d="M4 14h6M14 18h6"/>',
   shapes:'<path d="M12 3 2.5 20h19z"/><path d="M12 3v17M7.2 11.5h9.6"/>',
   general:'<path d="M4 19V5a2 2 0 0 1 2-2h14v14H6a2 2 0 0 0-2 2 2 2 0 0 0 2 2h14"/><path d="M9 7h7"/>',
+  zoom:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4M8 11h6M11 8v6"/>',
+  patient:'<path d="M5 3v6a4 4 0 0 0 8 0V3M9 13v3a5 5 0 0 0 10 0v-3"/><circle cx="19" cy="11" r="2"/>',
   whoami:'<circle cx="10" cy="8" r="4"/><path d="M3 21a7 7 0 0 1 10.5-6"/><path d="M16.5 15.5a2.2 2.2 0 1 1 3 2c-.6.3-.8.7-.8 1.3M18.7 21.5h.01"/>',
   iq:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/>',
   logic:'<path d="M4 7h4a2 2 0 1 1 4 0h4v4a2 2 0 1 1 0 4v4H4z"/>',
@@ -10912,12 +10924,529 @@ const LIB_MIN = 620;
 // «ما عاصمة» و«ما عملة» مكانهن فقرة الجغرافيا، مو المعلومات العامة
 const GEO_MOVED = new Set('g12 g38 g22 g73 g131 g179 g203 g231 xg059 yg004 Fm012'.split(' '));   // موجودة بفقرة الجغرافيا
 BANK.general = BANK.general.filter(q => !GEO_MOVED.has(q.id) && !/^(ما|شنو) (عملة|عاصمة) [^؟(]{2,22}؟$/.test(q.q || ''));
+/* زووم: النوع|الجواب|المستوى|نقطة التقريب|نسبة العرض|رابط الصورة بويكيميديا كومنز (تنعرض من النت) */
+const ZOOM_DB = `animal|أوكابي|3|38,49|1.50|thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Saint-Aignan_%28Loir-et-Cher%29._Okapi.jpg/1280px-Saint-Aignan_%28Loir-et-Cher%29._Okapi.jpg
+animal|حمار وحشي|2|51,47|1.50|thumb.wikimedia.org/wikipedia/commons/thumb/4/45/Equus_quagga_burchellii_-_Etosha%2C_2014.jpg/1280px-Equus_quagga_burchellii_-_Etosha%2C_2014.jpg
+animal|زرافة|2|51,46|0.79|thumb.wikimedia.org/wikipedia/commons/thumb/9/9e/Giraffe_Mikumi_National_Park.jpg/1280px-Giraffe_Mikumi_National_Park.jpg
+animal|نمر ببري|1|51,47|1.50|thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/Bengal_tiger_%28Panthera_tigris_tigris%29_female_3_crop.jpg/1280px-Bengal_tiger_%28Panthera_tigris_tigris%29_female_3_crop.jpg
+animal|نمر أرقط|2|51,45|1.00|thumb.wikimedia.org/wikipedia/commons/thumb/7/70/African_leopard_male_%28cropped%29.jpg/1280px-African_leopard_male_%28cropped%29.jpg
+animal|فهد|2|53,49|1.50|thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Male_cheetah_facing_left_in_South_Africa.jpg/1280px-Male_cheetah_facing_left_in_South_Africa.jpg
+animal|جاكوار|3|50,47|1.45|upload.wikimedia.org/wikipedia/commons/0/0a/Standing_jaguar.jpg
+animal|نمر الثلوج|3|51,53|1.33|thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Irbis4.JPG/1280px-Irbis4.JPG
+animal|أسد|2|41,49|1.50|thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/020_The_lion_king_Snyggve_in_the_Serengeti_National_Park_Photo_by_Giles_Laurent.jpg/1280px-020_The_lion_king_Snyggve_in_the_Serengeti_National_Park_Photo_by_Giles_Laurent.jpg
+animal|كوغر (أسد الجبال)|3|58,49|1.50|thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/Mountain_Lion_in_Glacier_National_Park.jpg/1280px-Mountain_Lion_in_Glacier_National_Park.jpg
+animal|وشق صحراوي (كراكال)|3|51,40|0.81|thumb.wikimedia.org/wikipedia/commons/thumb/7/75/Caracal_on_the_road%2C_early_morning_in_Kgalagadi_%2836173878220%29_%28cropped%29.jpg/1280px-Caracal_on_the_road%2C_early_morning_in_Kgalagadi_%2836173878220%29_%28cropped%29.jpg
+animal|وشق أوراسي|3|51,49|1.49|thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Lynx_Nationalpark_Bayerischer_Wald_01.jpg/1280px-Lynx_Nationalpark_Bayerischer_Wald_01.jpg
+animal|فيل أفريقي|1|53,49|1.50|thumb.wikimedia.org/wikipedia/commons/thumb/9/94/178_Male_African_bush_elephant_in_Etosha_National_Park_Photo_by_Giles_Laurent.jpg/1280px-178_Male_African_bush_elephant_in_Etosha_National_Park_Photo_by_Giles_Laurent.jpg
+animal|وحيد القرن|2|53,54|1.50|thumb.wikimedia.org/wikipedia/commons/thumb/2/28/109_Male_White_rhinoceros_walking_in_the_Kalahari_Desert_of_Namibia_Photo_by_Giles_Laurent.jpg/1280px-109_Male_White_rhinoceros_walking_in_the_Kalahari_Desert_of_Namibia_Photo_by_Giles_Laurent.jpg
+animal|فرس النهر|2|51,44|1.50|thumb.wikimedia.org/wikipedia/commons/thumb/f/f2/Portrait_Hippopotamus_in_the_water.jpg/1280px-Portrait_Hippopotamus_in_the_water.jpg
+animal|جمل عربي|1|53,49|1.49|thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Camelus_dromedarius_in_Nuweiba.jpg/1280px-Camelus_dromedarius_in_Nuweiba.jpg
+animal|لاما|2|48,50|1.33|thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Llamas%2C_Vernagt-Stausee%2C_Italy.jpg/1280px-Llamas%2C_Vernagt-Stausee%2C_Italy.jpg
+animal|ألباكا|3|60,46|1.33|thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Alpaca_in_Higashiyama_Zoo_-_1.jpg/1280px-Alpaca_in_Higashiyama_Zoo_-_1.jpg
+animal|موظ|3|55,49|1.50|thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/Alaska_moose.jpg/1280px-Alaska_moose.jpg
+animal|رنة|2|41,43|1.48|thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Reinbukken_p%C3%A5_frisk_gr%C3%B8nt_beite._-_panoramio.jpg/1280px-Reinbukken_p%C3%A5_frisk_gr%C3%B8nt_beite._-_panoramio.jpg
+animal|مها عربي|2|65,40|1.16|thumb.wikimedia.org/wikipedia/commons/thumb/4/43/Arabian_oryx_%28oryx_leucoryx%29.jpg/1280px-Arabian_oryx_%28oryx_leucoryx%29.jpg
+animal|نو (تيتل أفريقي)|3|48,41|1.50|thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Blue_Wildebeest%2C_Ngorongoro.jpg/1280px-Blue_Wildebeest%2C_Ngorongoro.jpg
+animal|جاموس أفريقي|2|50,47|1.50|thumb.wikimedia.org/wikipedia/commons/thumb/1/13/African_buffalo_%28Syncerus_caffer_caffer%29_male_with_cattle_egret.jpg/1280px-African_buffalo_%28Syncerus_caffer_caffer%29_male_with_cattle_egret.jpg
+animal|بيسون أمريكي|2|60,42|1.53|thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/American_bison_k5680-1.jpg/1280px-American_bison_k5680-1.jpg
+animal|ياك|3|41,47|1.30|thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Sarlyk_Yak2.jpg/1280px-Sarlyk_Yak2.jpg
+animal|باندا|2|53,47|1.50|thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Grosser_Panda.JPG/1280px-Grosser_Panda.JPG
+animal|باندا حمراء|2|58,41|1.51|thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Red_Panda_%2824986761703%29.jpg/1280px-Red_Panda_%2824986761703%29.jpg
+animal|دب قطبي|1|55,53|1.00|upload.wikimedia.org/wikipedia/commons/6/66/Polar_Bear_-_Alaska_%28cropped%29.jpg
+animal|دب بني|2|46,49|1.50|thumb.wikimedia.org/wikipedia/commons/thumb/7/71/2010-kodiak-bear-1.jpg/1280px-2010-kodiak-bear-1.jpg
+animal|كوالا|2|48,47|1.02|upload.wikimedia.org/wikipedia/commons/4/49/Koala_climbing_tree.jpg
+animal|كنغر|1|50,44|1.50|thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/Red_kangaroo_-_melbourne_zoo.jpg/1280px-Red_kangaroo_-_melbourne_zoo.jpg
+animal|خلد الماء|2|48,54|1.50|thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/Duck-billed_platypus_%28Ornithorhynchus_anatinus%29_Scottsdale.jpg/1280px-Duck-billed_platypus_%28Ornithorhynchus_anatinus%29_Scottsdale.jpg
+animal|شيطان تسمانيا|3|43,53|1.53|thumb.wikimedia.org/wikipedia/commons/thumb/4/43/Sarcophilus_harrisii_taranna.jpg/1280px-Sarcophilus_harrisii_taranna.jpg
+animal|ومبت|3|51,47|1.50|thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Vombatus_ursinus_-Maria_Island_National_Park.jpg/1280px-Vombatus_ursinus_-Maria_Island_National_Park.jpg
+animal|آكل النمل العملاق|2|46,51|1.48|upload.wikimedia.org/wikipedia/commons/3/3b/Myresluger2.jpg
+animal|كسلان|2|51,49|1.50|thumb.wikimedia.org/wikipedia/commons/thumb/b/be/Bicho-pregui%C3%A7a_3.jpg/1280px-Bicho-pregui%C3%A7a_3.jpg
+animal|مدرّع (أرماديلو)|2|51,46|1.13|thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/Dasypus_novemcinctus_en_Zool%C3%B3gico_de_Paraguan%C3%A1.jpg/1280px-Dasypus_novemcinctus_en_Zool%C3%B3gico_de_Paraguan%C3%A1.jpg
+animal|بنغول (أم قرفة)|3|51,47|1.50|upload.wikimedia.org/wikipedia/commons/6/6b/Manis_temminckii_%2829645803646%29.jpg
+animal|خنزير الأرض|3|53,52|1.44|thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/Orycteropus_afer_175359469.jpg/1280px-Orycteropus_afer_175359469.jpg
+animal|نيص|2|50,46|1.59|thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/Erethizon_dorsatum_-_Prince_Rupert.jpg/1280px-Erethizon_dorsatum_-_Prince_Rupert.jpg
+animal|قنفذ|2|48,37|1.27|upload.wikimedia.org/wikipedia/commons/7/72/Igel.JPG
+animal|راكون|2|51,48|1.28|thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Raccoon_in_Central_Park_%2835264%29.jpg/1280px-Raccoon_in_Central_Park_%2835264%29.jpg
+animal|ظربان أمريكي|2|41,44|0.82|thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Skunk_about_to_spray.jpg/1280px-Skunk_about_to_spray.jpg
+animal|ميركات|2|55,50|1.21|thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/Meerkat_%28Suricata_suricatta%29_Tswalu.jpg/1280px-Meerkat_%28Suricata_suricatta%29_Tswalu.jpg
+animal|ضبع مرقط|2|48,48|1.86|thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Spotted_hyena_%28Crocuta_crocuta%29.jpg/1280px-Spotted_hyena_%28Crocuta_crocuta%29.jpg
+animal|ذئب رمادي|1|53,46|1.29|thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Eurasian_wolf_2.jpg/1280px-Eurasian_wolf_2.jpg
+animal|ثعلب أحمر|2|43,46|1.33|thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Portrait_of_a_red_fox_in_Rautas_fj%C3%A4llurskog_%284%C3%973%29.jpg/1280px-Portrait_of_a_red_fox_in_Rautas_fj%C3%A4llurskog_%284%C3%973%29.jpg
+animal|ثعلب الفنك|2|51,46|1.29|thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/Fennec_Fox_Vulpes_zerda.jpg/1280px-Fennec_Fox_Vulpes_zerda.jpg
+animal|كابيبارا|2|51,47|1.50|thumb.wikimedia.org/wikipedia/commons/thumb/7/71/Capybaracropped.jpg/1280px-Capybaracropped.jpg
+animal|قندس|2|48,51|1.28|upload.wikimedia.org/wikipedia/commons/c/cc/Beaver_pho34.jpg
+animal|شنشيلة|3|50,46|1.33|thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Chinchilla_lanigera_%28Wroclaw_zoo%29-2.JPG/1280px-Chinchilla_lanigera_%28Wroclaw_zoo%29-2.JPG
+animal|سنجاب|1|50,35|1.00|thumb.wikimedia.org/wikipedia/commons/thumb/1/15/EasternGraySquirrel_GAm.jpg/1280px-EasternGraySquirrel_GAm.jpg
+animal|ليمور|2|50,62|0.67|thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Ring-tailed_lemur_%28Lemur_catta%29.jpg/1280px-Ring-tailed_lemur_%28Lemur_catta%29.jpg
+animal|ماندريل|3|58,42|0.77|thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/Mandrill_Albert_September_2015_Zoo_Berlin_%282%29.jpg/1280px-Mandrill_Albert_September_2015_Zoo_Berlin_%282%29.jpg
+animal|غوريلا|1|41,42|0.90|thumb.wikimedia.org/wikipedia/commons/thumb/5/50/Male_gorilla_in_SF_zoo.jpg/1280px-Male_gorilla_in_SF_zoo.jpg
+animal|شمبانزي|2|51,52|0.67|thumb.wikimedia.org/wikipedia/commons/thumb/4/42/015_Chimpanzee_at_Kibale_forest_National_Park_Photo_by_Giles_Laurent.jpg/1280px-015_Chimpanzee_at_Kibale_forest_National_Park_Photo_by_Giles_Laurent.jpg
+animal|أورانغوتان|2|60,35|0.67|thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/Tanjung_Puting30477.jpg/1280px-Tanjung_Puting30477.jpg
+animal|قرد خرطومي|3|45,55|1.40|thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Proboscis_Monkey_in_Borneo.jpg/1280px-Proboscis_Monkey_in_Borneo.jpg
+animal|فظ|2|41,52|1.50|thumb.wikimedia.org/wikipedia/commons/thumb/8/87/Walrus_in_the_Russian_Arctic_National_Park%2C_Novaya_Zemlya_2015-2.jpg/1280px-Walrus_in_the_Russian_Arctic_National_Park%2C_Novaya_Zemlya_2015-2.jpg
+animal|كركدن البحر (نروال)|3|50,39|1.50|thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/%D0%9D%D0%B0%D1%80%D0%B2%D0%B0%D0%BB_%D0%B2_%D1%80%D0%BE%D1%81%D1%81%D0%B8%D0%B9%D1%81%D0%BA%D0%BE%D0%B9_%D0%90%D1%80%D0%BA%D1%82%D0%B8%D0%BA%D0%B5.jpg/1280px-%D0%9D%D0%B0%D1%80%D0%B2%D0%B0%D0%BB_%D0%B2_%D1%80%D0%BE%D1%81%D1%81%D0%B8%D0%B9%D1%81%D0%BA%D0%BE%D0%B9_%D0%90%D1%80%D0%BA%D1%82%D0%B8%D0%BA%D0%B5.jpg
+animal|حوت قاتل (أوركا)|1|60,44|1.50|thumb.wikimedia.org/wikipedia/commons/thumb/3/37/Killerwhales_jumping.jpg/1280px-Killerwhales_jumping.jpg
+animal|دلفين|2|39,52|1.50|thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Tursiops_truncatus_01.jpg/1280px-Tursiops_truncatus_01.jpg
+animal|أطوم (بقرة البحر)|3|53,41|1.41|thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Dugong.JPG/1280px-Dugong.JPG
+animal|قرش أبيض|1|51,47|1.44|upload.wikimedia.org/wikipedia/commons/5/56/White_shark.jpg
+animal|قرش المطرقة|2|50,45|1.78|thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Scalloped_Hammerhead_Shark_Sphyrna_Lewini_%28226845659%29.jpeg/1280px-Scalloped_Hammerhead_Shark_Sphyrna_Lewini_%28226845659%29.jpeg
+animal|حصان البحر|2|57,47|0.75|thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Hippocampus_hippocampus_%28on_Ascophyllum_nodosum%29.jpg/1280px-Hippocampus_hippocampus_%28on_Ascophyllum_nodosum%29.jpg
+animal|أخطبوط|1|55,54|1.31|thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Octopus2.jpg/1280px-Octopus2.jpg
+animal|سمكة الأسد|2|53,52|1.38|thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Pterois_volitans_Manado-e_edit.jpg/1280px-Pterois_volitans_Manado-e_edit.jpg
+animal|سمكة المهرج (نيمو)|2|51,49|1.49|thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/Clown_fish_in_the_Andaman_Coral_Reef.jpg/1280px-Clown_fish_in_the_Andaman_Coral_Reef.jpg
+animal|أكسولوتل|3|53,46|1.79|thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Axolotl_ganz.jpg/1280px-Axolotl_ganz.jpg
+animal|تمساح النيل|2|51,50|1.27|thumb.wikimedia.org/wikipedia/commons/thumb/8/81/NileCrocodile.jpg/1280px-NileCrocodile.jpg
+animal|إغوانا|2|45,45|0.75|thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Iguana_iguana_%28male_resting%29.jpg/1280px-Iguana_iguana_%28male_resting%29.jpg
+animal|حرباء|1|48,49|1.50|thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Panther_chameleon_%28Furcifer_pardalis%29_male_Nosy_Be.jpg/1280px-Panther_chameleon_%28Furcifer_pardalis%29_male_Nosy_Be.jpg
+animal|تنين كومودو|2|55,53|1.40|thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/202306_Varanus_komodoensis.jpg/1280px-202306_Varanus_komodoensis.jpg
+animal|كوبرا|2|58,48|1.34|upload.wikimedia.org/wikipedia/commons/4/4d/12_-_The_Mystical_King_Cobra_and_Coffee_Forests.jpg
+animal|سلحفاة بحرية|1|53,49|1.50|thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Green_sea_turtle_%28Chelonia_mydas%29_Moorea.jpg/1280px-Green_sea_turtle_%28Chelonia_mydas%29_Moorea.jpg
+animal|بطريق إمبراطوري|2|48,51|0.62|upload.wikimedia.org/wikipedia/commons/a/a3/Aptenodytes_forsteri_-Snow_Hill_Island%2C_Antarctica_-adults_and_juvenile-8.jpg
+animal|فلامنغو|2|60,49|1.50|thumb.wikimedia.org/wikipedia/commons/thumb/8/81/010_Greater_flamingos_male_and_female_in_the_Camargue_during_mating_season_Photo_by_Giles_Laurent.jpg/1280px-010_Greater_flamingos_male_and_female_in_the_Camargue_during_mating_season_Photo_by_Giles_Laurent.jpg
+animal|أبو مركوب|3|51,42|0.66|thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Balaeniceps_rex_-Ueno_Zoo%2C_Tokyo%2C_Japan-8a.jpg/1280px-Balaeniceps_rex_-Ueno_Zoo%2C_Tokyo%2C_Japan-8a.jpg
+animal|طوقان|2|50,43|1.56|thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/006_Toco_toucan_in_Encontro_das_%C3%81guas_State_Park_Photo_by_Giles_Laurent_%28cropped%29.jpg/1280px-006_Toco_toucan_in_Encontro_das_%C3%81guas_State_Park_Photo_by_Giles_Laurent_%28cropped%29.jpg
+animal|طاووس|2|48,50|0.67|thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Peacock_on_tree_%2852077240794%29.jpg/1280px-Peacock_on_tree_%2852077240794%29.jpg
+animal|نعامة|1|50,44|1.50|thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/Struthio_camelus_-_Etosha_2014_%283%29.jpg/1280px-Struthio_camelus_-_Etosha_2014_%283%29.jpg
+animal|كاسواري|3|45,55|1.33|thumb.wikimedia.org/wikipedia/commons/thumb/5/54/Southern_Cassowary_7071.jpg/1280px-Southern_Cassowary_7071.jpg
+animal|نسر أصلع|2|46,47|1.25|thumb.wikimedia.org/wikipedia/commons/thumb/d/db/Bald_eagle_about_to_fly_in_Alaska_%282016%29.jpg/1280px-Bald_eagle_about_to_fly_in_Alaska_%282016%29.jpg
+animal|بومة ثلجية|2|50,40|1.50|thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/SnowyOwlAmericanBlackDuck.jpg/1280px-SnowyOwlAmericanBlackDuck.jpg
+animal|هدهد|2|48,52|1.43|thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Upupa_epops_Madrid_01.jpg/1280px-Upupa_epops_Madrid_01.jpg
+animal|رفراف (صياد السمك)|3|51,41|1.00|thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Alcedo_atthis_-England-8_%28cropped%29.jpg/1280px-Alcedo_atthis_-England-8_%28cropped%29.jpg
+animal|أبو قرن (هورنبيل)|3|55,30|0.75|upload.wikimedia.org/wikipedia/commons/e/ee/Great_hornbill_Photograph_by_Shantanu_Kuveskar.jpg
+animal|بفن (ببغاء البحر)|3|57,60|1.00|thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Puffin_%28Fratercula_arctica%29.jpg/1280px-Puffin_%28Fratercula_arctica%29.jpg
+animal|كيوي (طائر)|3|45,47|0.75|upload.wikimedia.org/wikipedia/commons/8/82/TeTuatahianui.jpg
+animal|فراشة الملك|2|50,46|1.33|thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Monarch_Butterfly_Danaus_plexippus_Male_2664px.jpg/1280px-Monarch_Butterfly_Danaus_plexippus_Male_2664px.jpg
+animal|فرس النبي|2|48,50|1.62|thumb.wikimedia.org/wikipedia/commons/thumb/6/62/European_praying_mantis_%28Mantis_religiosa%29_green_female_Dobruja.jpg/1280px-European_praying_mantis_%28Mantis_religiosa%29_green_female_Dobruja.jpg
+animal|عقرب|2|51,44|1.51|upload.wikimedia.org/wikipedia/commons/c/cb/Female_Emperor_Scorpion.jpg
+animal|نحلة|1|50,52|1.50|thumb.wikimedia.org/wikipedia/commons/thumb/1/11/The_Lone_Pollinator.jpg/1280px-The_Lone_Pollinator.jpg
+animal|خنزير وحشي أفريقي|2|50,49|1.50|thumb.wikimedia.org/wikipedia/commons/thumb/4/45/Southern_warthog_%28Phacochoerus_africanus_sundevallii%29_male.jpg/1280px-Southern_warthog_%28Phacochoerus_africanus_sundevallii%29_male.jpg
+food|سوشي|1|53,45|1.00|thumb.wikimedia.org/wikipedia/commons/thumb/6/60/Sushi_platter.jpg/1280px-Sushi_platter.jpg
+food|بيتزا|2|51,44|1.50|thumb.wikimedia.org/wikipedia/commons/thumb/9/91/Pizza-3007395.jpg/1280px-Pizza-3007395.jpg
+food|همبرغر|2|53,47|1.50|thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/RedDot_Burger.jpg/1280px-RedDot_Burger.jpg
+food|فلافل|1|51,45|1.78|thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Falafels_2.jpg/1280px-Falafels_2.jpg
+food|حمص بطحينة|2|48,42|1.78|thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Lebanese_style_hummus.jpg/1280px-Lebanese_style_hummus.jpg
+food|تبولة|2|51,48|1.33|thumb.wikimedia.org/wikipedia/commons/thumb/a/ac/Tabouleh_1.JPG/1280px-Tabouleh_1.JPG
+food|فتوش|2|53,44|1.41|upload.wikimedia.org/wikipedia/commons/9/93/Fattoush_mixed-salad.jpg
+food|دولمة|2|50,49|1.29|thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Speca_te_mbushura_me_mish.JPG/1280px-Speca_te_mbushura_me_mish.JPG
+food|بقلاوة|2|57,52|1.50|upload.wikimedia.org/wikipedia/commons/c/c7/Baklava%281%29.png
+food|كنافة|1|50,46|1.33|upload.wikimedia.org/wikipedia/commons/c/c8/K%C3%BCnefe.jpg
+food|كبة|2|25,65|1.33|upload.wikimedia.org/wikipedia/commons/8/88/Kibbeh3.jpg
+food|شكشوكة|2|50,50|1.33|thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Shakshuka_by_Calliopejen1.jpg/1280px-Shakshuka_by_Calliopejen1.jpg
+food|رامن|2|50,46|1.33|thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Shoyu_Ramen%EF%BC%88Tokyo_Ramen%EF%BC%89_-_01.jpg/1280px-Shoyu_Ramen%EF%BC%88Tokyo_Ramen%EF%BC%89_-_01.jpg
+food|فو الفيتنامية|3|46,50|1.33|thumb.wikimedia.org/wikipedia/commons/thumb/5/52/Bowl_of_Meatball_pho.jpg/1280px-Bowl_of_Meatball_pho.jpg
+food|باييا|2|48,49|1.50|thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/01_Paella_Valenciana_original.jpg/1280px-01_Paella_Valenciana_original.jpg
+food|لازانيا|1|50,54|0.98|thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Lasagne_-_stonesoup.jpg/1280px-Lasagne_-_stonesoup.jpg
+food|رافيولي|2|55,44|1.51|thumb.wikimedia.org/wikipedia/commons/thumb/9/95/Flickr_-_cyclonebill_-_Ravioli_med_skinke_og_asparges_i_mascarponecreme.jpg/1280px-Flickr_-_cyclonebill_-_Ravioli_med_skinke_og_asparges_i_mascarponecreme.jpg
+food|ريزوتو|2|55,44|1.50|thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Risotto_with_speck_and_goat_cheese_%286101067436%29.jpg/1280px-Risotto_with_speck_and_goat_cheese_%286101067436%29.jpg
+food|نيوكي|3|48,50|0.66|upload.wikimedia.org/wikipedia/commons/8/86/Gnocchi_di_ricotta_burro_e_salvia.jpg
+food|كرواسون|2|48,52|1.50|upload.wikimedia.org/wikipedia/commons/2/2a/Croissant-Petr_Kratochvil.jpg
+food|ماكرون|2|50,51|1.14|thumb.wikimedia.org/wikipedia/commons/thumb/1/11/VanillaMacaron.jpg/1280px-VanillaMacaron.jpg
+food|تيراميسو|1|53,53|1.33|thumb.wikimedia.org/wikipedia/commons/thumb/5/58/Tiramisu_-_Raffaele_Diomede.jpg/1280px-Tiramisu_-_Raffaele_Diomede.jpg
+food|كريم بروليه|2|46,48|1.22|thumb.wikimedia.org/wikipedia/commons/thumb/1/17/2014_0531_Cr%C3%A8me_br%C3%BBl%C3%A9e_Doi_Mae_Salong_%28cropped%29.jpg/1280px-2014_0531_Cr%C3%A8me_br%C3%BBl%C3%A9e_Doi_Mae_Salong_%28cropped%29.jpg
+food|تشيز كيك|2|48,48|1.27|thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Baked_cheesecake_with_raspberries_and_blueberries.jpg/1280px-Baked_cheesecake_with_raspberries_and_blueberries.jpg
+food|تشوروز|2|25,15|1.25|thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/Chocolate_con_churros_%2827343655726%29.jpg/1280px-Chocolate_con_churros_%2827343655726%29.jpg
+food|دونات|2|57,47|1.53|thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Glazed-Donut.jpg/1280px-Glazed-Donut.jpg
+food|بريتزل|2|51,46|1.42|thumb.wikimedia.org/wikipedia/commons/thumb/3/30/BrezelnSalz02_%28cropped%29.JPG/1280px-BrezelnSalz02_%28cropped%29.JPG
+food|وافل|1|48,44|1.33|thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Waffles_with_Strawberries.jpg/1280px-Waffles_with_Strawberries.jpg
+food|بان كيك|2|48,47|0.80|thumb.wikimedia.org/wikipedia/commons/thumb/4/40/Foodiesfeed.com_pouring-honey-on-pancakes-with-walnuts.jpg/1280px-Foodiesfeed.com_pouring-honey-on-pancakes-with-walnuts.jpg
+food|تاكو|2|46,50|1.33|thumb.wikimedia.org/wikipedia/commons/thumb/7/73/001_Tacos_de_carnitas%2C_carne_asada_y_al_pastor.jpg/1280px-001_Tacos_de_carnitas%2C_carne_asada_y_al_pastor.jpg
+food|ناتشوز|2|55,46|0.66|thumb.wikimedia.org/wikipedia/commons/thumb/8/87/Nachos-cheese.jpg/1280px-Nachos-cheese.jpg
+food|غواكامولي|2|51,49|1.51|thumb.wikimedia.org/wikipedia/commons/thumb/6/64/Guacamole_IMGP1271.jpg/1280px-Guacamole_IMGP1271.jpg
+food|سمبوسة|2|53,46|1.00|thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Samosas%2C_snack_food_at_Wikipedia%27s_16th_Birthday_celebration_in_Chittagong_%2801%29.jpg/1280px-Samosas%2C_snack_food_at_Wikipedia%27s_16th_Birthday_celebration_in_Chittagong_%2801%29.jpg
+food|برياني|1|50,45|1.56|thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/%22Hyderabadi_Dum_Biryani%22.jpg/1280px-%22Hyderabadi_Dum_Biryani%22.jpg
+food|خبز نان|2|55,52|1.51|thumb.wikimedia.org/wikipedia/commons/thumb/4/4e/Annapurna_Naan.jpg/1280px-Annapurna_Naan.jpg
+food|طاجين|2|53,44|0.92|upload.wikimedia.org/wikipedia/commons/3/3a/Tajine-marocain-un-plat-varie-et-sain_%28cropped%29.jpg
+food|كشري|2|50,49|1.44|thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Egyptian_food_Koshary.jpg/1280px-Egyptian_food_Koshary.jpg
+food|بيبيمباب|3|48,54|1.50|thumb.wikimedia.org/wikipedia/commons/thumb/4/44/Dolsot-bibimbap.jpg/1280px-Dolsot-bibimbap.jpg
+food|سبرنغ رول|2|45,51|1.49|thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/Spring_Rolls_%283357696061%29.jpg/1280px-Spring_Rolls_%283357696061%29.jpg
+food|تمبورا|2|45,45|0.75|thumb.wikimedia.org/wikipedia/commons/thumb/2/2e/Tempura_01.jpg/1280px-Tempura_01.jpg
+food|موتشي|3|51,50|1.45|thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Mochi_002.jpg/1280px-Mochi_002.jpg
+food|بطاطا مقلية|1|51,49|1.50|upload.wikimedia.org/wikipedia/commons/8/83/French_Fries.JPG
+food|سلطة سيزر|2|53,52|1.50|thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Caesar_salad_%282%29.jpg/1280px-Caesar_salad_%282%29.jpg
+food|مسقعة (موساكا)|2|51,41|1.50|thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/MussakasMeMelitsanesKePatates01.JPG/1280px-MussakasMeMelitsanesKePatates01.JPG
+food|غيروس|3|50,46|1.33|thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/Pita_giros.JPG/1280px-Pita_giros.JPG
+food|بورش|3|45,42|1.53|thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/Borscht_served.jpg/1280px-Borscht_served.jpg
+food|كافيار|2|60,43|1.00|thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Caviar_spoons.jpg/1280px-Caviar_spoons.jpg
+food|فوندو|2|53,41|1.00|upload.wikimedia.org/wikipedia/commons/c/c4/Fondue_dish.jpg
+food|حلاوة طحينية|2|50,50|1.28|thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Orient_sweets_%28special_halva%29_Samarkand%2C_Siyab.jpg/1280px-Orient_sweets_%28special_halva%29_Samarkand%2C_Siyab.jpg
+food|بسبوسة|1|58,38|1.31|thumb.wikimedia.org/wikipedia/commons/thumb/8/82/Basboosa.jpg/1280px-Basboosa.jpg
+food|معمول|2|48,48|1.33|upload.wikimedia.org/wikipedia/commons/9/9e/Mamoul_biscotti_libanesi.jpg
+food|شهد العسل|2|48,48|1.33|upload.wikimedia.org/wikipedia/commons/f/f7/Honey_comb.jpg
+food|هاغيس|3|51,52|1.50|thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Scotland_Haggis.jpg/1280px-Scotland_Haggis.jpg
+food|بافلوفا|3|48,51|1.34|thumb.wikimedia.org/wikipedia/commons/thumb/6/67/Pavlova_dessert.JPG/1280px-Pavlova_dessert.JPG
+plant|فاكهة التنين|2|38,50|1.22|thumb.wikimedia.org/wikipedia/commons/thumb/4/43/Pitaya_cross_section_ed2.jpg/1280px-Pitaya_cross_section_ed2.jpg
+plant|رامبوتان|2|46,47|1.63|thumb.wikimedia.org/wikipedia/commons/thumb/8/83/Rambutan_white_background_alt.jpg/1280px-Rambutan_white_background_alt.jpg
+plant|دوريان|2|51,50|1.16|thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Durian_in_black.jpg/1280px-Durian_in_black.jpg
+plant|ليتشي|2|51,48|1.33|thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Litchi_chinensis_fruits.JPG/1280px-Litchi_chinensis_fruits.JPG
+plant|جاك فروت|3|50,49|0.75|thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/The_jackfruit_is_holding_on_to_the_tree.jpg/1280px-The_jackfruit_is_holding_on_to_the_tree.jpg
+plant|فاكهة النجمة|2|48,55|0.67|thumb.wikimedia.org/wikipedia/commons/thumb/6/62/Averrhoa_carambola_ARS_k5735-7.jpg/1280px-Averrhoa_carambola_ARS_k5735-7.jpg
+plant|جوافة|2|50,52|1.50|thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Guava_pink_fruit.jpg/1280px-Guava_pink_fruit.jpg
+plant|رمان|2|55,47|1.51|thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/Pomegranate_Juice_%282019%29.jpg/1280px-Pomegranate_Juice_%282019%29.jpg
+plant|نخلة تمر|2|51,51|1.50|thumb.wikimedia.org/wikipedia/commons/thumb/4/45/Dates005.jpg/1280px-Dates005.jpg
+plant|كاكي|2|51,44|1.50|thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Fuyu_persimmon_fruits%2C_one_cut_open.jpg/1280px-Fuyu_persimmon_fruits%2C_one_cut_open.jpg
+plant|أناناس|2|50,49|1.49|upload.wikimedia.org/wikipedia/commons/7/74/%E0%B4%95%E0%B5%88%E0%B4%A4%E0%B4%9A%E0%B5%8D%E0%B4%9A%E0%B4%95%E0%B5%8D%E0%B4%95.jpg
+plant|أفوكادو|1|62,40|0.80|thumb.wikimedia.org/wikipedia/commons/thumb/f/f2/Persea_americana_fruit_2.JPG/1280px-Persea_americana_fruit_2.JPG
+plant|فراولة|2|51,47|1.50|thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Garden_strawberry_%28Fragaria_%C3%97_ananassa%29_single2.jpg/1280px-Garden_strawberry_%28Fragaria_%C3%97_ananassa%29_single2.jpg
+plant|توت العليق|2|53,54|1.50|thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/Raspberries_%28Rubus_idaeus%29.jpg/1280px-Raspberries_%28Rubus_idaeus%29.jpg
+plant|توت أزرق|2|46,47|1.53|upload.wikimedia.org/wikipedia/commons/1/15/Blueberries.jpg
+plant|رقي (بطيخ أحمر)|2|50,43|0.66|thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Taiwan_2009_Tainan_City_Organic_Farm_Watermelon_FRD_7962.jpg/1280px-Taiwan_2009_Tainan_City_Organic_Farm_Watermelon_FRD_7962.jpg
+plant|أرضي شوكي|2|48,48|0.74|thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/Artichoke_J1.jpg/1280px-Artichoke_J1.jpg
+plant|بروكلي رومانيسكو|3|51,47|1.25|thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Romanesco_broccoli_%28Brassica_oleracea%29.jpg/1280px-Romanesco_broccoli_%28Brassica_oleracea%29.jpg
+plant|بروكلي|1|39,47|1.50|thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Broccoli_and_cross_section_edit.jpg/1280px-Broccoli_and_cross_section_edit.jpg
+plant|قرنابيط|2|51,54|1.25|thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/Chou-fleur_02.jpg/1280px-Chou-fleur_02.jpg
+plant|باذنجان|1|48,36|0.92|thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Solanum_melongena_24_08_2012_%281%29.JPG/1280px-Solanum_melongena_24_08_2012_%281%29.JPG
+plant|شوندر|2|50,40|0.66|thumb.wikimedia.org/wikipedia/commons/thumb/a/ae/Detroitdarkredbeets.png/1280px-Detroitdarkredbeets.png
+plant|قرفة (دارسين)|2|48,45|1.74|thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Cinnamomum_verum_spices.jpg/1280px-Cinnamomum_verum_spices.jpg
+plant|جوز الطيب|2|48,47|1.50|thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Biji_Pala_Bubuk.jpg/1280px-Biji_Pala_Bubuk.jpg
+plant|هيل|2|50,49|1.50|thumb.wikimedia.org/wikipedia/commons/thumb/6/66/02017_0119_Kardamom%2C_Winter_in_den_Beskiden.jpg/1280px-02017_0119_Kardamom%2C_Winter_in_den_Beskiden.jpg
+plant|زعفران|2|53,37|0.67|thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Saffron_-_premium_spice.jpg/1280px-Saffron_-_premium_spice.jpg
+plant|فستق|2|53,48|1.78|thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Pistachio_vera.jpg/1280px-Pistachio_vera.jpg
+plant|جوز|1|58,47|1.50|thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Walnuts_-_whole_and_open_with_halved_kernel.jpg/1280px-Walnuts_-_whole_and_open_with_halved_kernel.jpg
+plant|لوز|2|43,44|1.50|thumb.wikimedia.org/wikipedia/commons/thumb/3/37/Almonds_-_in_shell%2C_shell_cracked_open%2C_shelled%2C_blanched.jpg/1280px-Almonds_-_in_shell%2C_shell_cracked_open%2C_shelled%2C_blanched.jpg
+plant|كاجو|2|60,57|1.28|thumb.wikimedia.org/wikipedia/commons/thumb/6/64/Cashew_apples.jpg/1280px-Cashew_apples.jpg
+plant|ثمرة الكاكاو|2|45,42|0.67|upload.wikimedia.org/wikipedia/commons/e/e0/Cocoa_Pods.JPG
+plant|حبوب القهوة|2|48,50|1.33|thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Roasted_coffee_beans.jpg/1280px-Roasted_coffee_beans.jpg
+plant|قطن|2|51,53|1.40|thumb.wikimedia.org/wikipedia/commons/thumb/6/68/CottonPlant.JPG/1280px-CottonPlant.JPG
+plant|صائدة الذباب (فينوس)|2|51,56|0.91|thumb.wikimedia.org/wikipedia/commons/thumb/3/37/Venus_Flytrap_showing_trigger_hairs.jpg/1280px-Venus_Flytrap_showing_trigger_hairs.jpg
+plant|لوتس|2|51,53|1.09|thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/Sacred_lotus_Nelumbo_nucifera.jpg/1280px-Sacred_lotus_Nelumbo_nucifera.jpg
+plant|زهرة الشمس|1|51,48|0.90|thumb.wikimedia.org/wikipedia/commons/thumb/4/40/Sunflower_sky_backdrop.jpg/1280px-Sunflower_sky_backdrop.jpg
+plant|توليب|2|50,48|1.46|thumb.wikimedia.org/wikipedia/commons/thumb/9/9e/%D7%A6%D7%91%D7%A2%D7%95%D7%A0%D7%99%D7%9D.JPG/1280px-%D7%A6%D7%91%D7%A2%D7%95%D7%A0%D7%99%D7%9D.JPG
+plant|خزامى|2|38,53|1.33|thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/Single_lavender_flower02.jpg/1280px-Single_lavender_flower02.jpg
+plant|صبار الساغوارو|2|57,50|0.75|thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Carnegiea_gigantea_in_Saguaro_National_Park_near_Tucson%2C_Arizona_during_November_%2858%29.jpg/1280px-Carnegiea_gigantea_in_Saguaro_National_Park_near_Tucson%2C_Arizona_during_November_%2858%29.jpg
+plant|رافليسيا|3|50,50|0.97|thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Rafflesia_arnoldii%2C_Sumatra.jpg/1280px-Rafflesia_arnoldii%2C_Sumatra.jpg
+plant|شجرة دم الأخوين|3|50,46|0.75|thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Dragonblood_tree_in_Socotra_2.jpg/1280px-Dragonblood_tree_in_Socotra_2.jpg
+plant|صبار الألوفيرا|2|50,50|1.33|thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/Aloe_vera_flower_inset.png/1280px-Aloe_vera_flower_inset.png
+plant|هندباء|2|51,45|1.25|thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/DandelionFlower.jpg/1280px-DandelionFlower.jpg
+plant|فطر الذبابة الأحمر|3|40,22|1.33|thumb.wikimedia.org/wikipedia/commons/thumb/7/71/Amanita_muscaria_Aberystwyth_2023.jpg/1280px-Amanita_muscaria_Aberystwyth_2023.jpg
+plant|فلفل حار|1|46,58|1.25|thumb.wikimedia.org/wikipedia/commons/thumb/5/50/Madame_Jeanette_and_other_chillies.jpg/1280px-Madame_Jeanette_and_other_chillies.jpg
+place|برج إيفل|2|50,48|0.60|thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Tour_Eiffel_Wikimedia_Commons_%28cropped%29.jpg/1280px-Tour_Eiffel_Wikimedia_Commons_%28cropped%29.jpg
+place|تمثال الحرية|2|46,50|0.65|thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Front_view_of_Statue_of_Liberty_%28cropped%29.jpg/1280px-Front_view_of_Statue_of_Liberty_%28cropped%29.jpg
+place|بيغ بن|1|46,42|0.56|thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Elizabeth_Tower_and_the_north_front_of_the_Palace_of_Westminster%2C_London.jpg/1280px-Elizabeth_Tower_and_the_north_front_of_the_Palace_of_Westminster%2C_London.jpg
+place|الكولوسيوم|2|50,49|1.43|thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Colosseo_2020.jpg/1280px-Colosseo_2020.jpg
+place|برج بيزا المائل|2|50,48|0.72|thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/Italy_-_Pisa_-_Leaning_Tower.jpg/1280px-Italy_-_Pisa_-_Leaning_Tower.jpg
+place|تاج محل|1|53,50|1.52|thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Taj_Mahal_%28Edited%29.jpeg/1280px-Taj_Mahal_%28Edited%29.jpeg
+place|سور الصين العظيم|2|42,55|1.51|thumb.wikimedia.org/wikipedia/commons/thumb/2/23/The_Great_Wall_of_China_at_Jinshanling-edit.jpg/1280px-The_Great_Wall_of_China_at_Jinshanling-edit.jpg
+place|ماتشو بيتشو|2|51,49|1.50|thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/Machu_Picchu%2C_2023_%28012%29.jpg/1280px-Machu_Picchu%2C_2023_%28012%29.jpg
+place|أبو الهول|1|42,62|1.61|thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Sphinx_with_the_third_pyramid.jpg/1280px-Sphinx_with_the_third_pyramid.jpg
+place|الخزنة بالبتراء|2|60,44|1.50|thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/Al_khazneh.jpg/1280px-Al_khazneh.jpg
+place|تشيتشن إيتزا|2|51,48|1.88|thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Chichen_Itza_3.jpg/1280px-Chichen_Itza_3.jpg
+place|تمثال المسيح الفادي|1|48,50|0.67|thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Christ_the_Redeemer_-_Cristo_Redentor.jpg/1280px-Christ_the_Redeemer_-_Cristo_Redentor.jpg
+place|دار أوبرا سيدني|2|45,52|1.50|thumb.wikimedia.org/wikipedia/commons/thumb/3/38/Sydney_opera_house_side_view.jpg/1280px-Sydney_opera_house_side_view.jpg
+place|جسر البوابة الذهبية|2|50,55|1.60|thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Golden_Gate_Bridge_as_seen_from_Battery_East.jpg/1280px-Golden_Gate_Bridge_as_seen_from_Battery_East.jpg
+place|جسر البرج بلندن|2|57,52|1.50|thumb.wikimedia.org/wikipedia/commons/thumb/5/59/Tower_Bridge_at_Dawn.jpg/1280px-Tower_Bridge_at_Dawn.jpg
+place|ساغرادا فاميليا|2|51,48|0.67|thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Fachada_de_la_Sagrada_Familia_-_2026_-_a.jpg/1280px-Fachada_de_la_Sagrada_Familia_-_2026_-_a.jpg
+place|قلعة نويشفانشتاين|3|51,50|1.31|thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Schloss_Neuschwanstein_%2845_mm%29.jpg/1280px-Schloss_Neuschwanstein_%2845_mm%29.jpg
+place|كاتدرائية القديس باسيل|1|48,45|0.90|thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Saint_Basil%27s_Cathedral_in_Moscow.jpg/1280px-Saint_Basil%27s_Cathedral_in_Moscow.jpg
+place|آيا صوفيا|2|50,48|1.65|thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/Hagia_Sophia_%28228968325%29.jpeg/1280px-Hagia_Sophia_%28228968325%29.jpeg
+place|الجامع الأزرق|2|51,53|1.19|thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Istanbul_%2834223582516%29_%28cropped%29.jpg/1280px-Istanbul_%2834223582516%29_%28cropped%29.jpg
+place|برج غلاطة|3|50,50|0.67|thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Istanbul_asv2020-02_img48_Galata_Tower.jpg/1280px-Istanbul_asv2020-02_img48_Galata_Tower.jpg
+place|برج خليفة|2|43,54|1.50|thumb.wikimedia.org/wikipedia/commons/thumb/9/90/Burj_Khalifa_%28worlds_tallest_building%29_and_the_Dubai_skyline_%2825781049892%29.jpg/1280px-Burj_Khalifa_%28worlds_tallest_building%29_and_the_Dubai_skyline_%2825781049892%29.jpg
+place|سبيس نيدل بسياتل|3|51,53|0.51|thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Space_Needle_2011-07-04.jpg/1280px-Space_Needle_2011-07-04.jpg
+place|برج لؤلؤة الشرق بشنغهاي|3|46,42|0.48|thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/Oriental_Pearl_Tower_20251126.jpg/1280px-Oriental_Pearl_Tower_20251126.jpg
+place|مارينا باي ساندز|2|50,47|1.50|thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/Marina_Bay_Sands_%28I%29.jpg/1280px-Marina_Bay_Sands_%28I%29.jpg
+place|ستونهنج|2|45,50|1.33|thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Stonehenge2007_07_30.jpg/1280px-Stonehenge2007_07_30.jpg
+place|جبل راشمور|2|53,45|1.47|thumb.wikimedia.org/wikipedia/commons/thumb/8/87/Mount_Rushmore_detail_view_%28100MP%29.jpg/1280px-Mount_Rushmore_detail_view_%28100MP%29.jpg
+place|أنغكور وات|2|51,48|1.47|thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Angkor_Wat.jpg/1280px-Angkor_Wat.jpg
+place|بوروبودور|3|51,47|1.50|thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Pradaksina.jpg/1280px-Pradaksina.jpg
+place|البارثينون|2|57,44|1.42|upload.wikimedia.org/wikipedia/commons/d/da/The_Parthenon_in_Athens.jpg
+place|قصر الحمراء|2|55,46|1.78|thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/Granada_-_View_from_Mirador_de_San_Nicol%C3%A1s_-_02.jpg/1280px-Granada_-_View_from_Mirador_de_San_Nicol%C3%A1s_-_02.jpg
+place|ملوية سامراء|2|75,40|1.50|thumb.wikimedia.org/wikipedia/commons/thumb/d/df/Samrraa_05.jpg/1280px-Samrraa_05.jpg
+place|زقورة أور|2|51,51|2.29|thumb.wikimedia.org/wikipedia/commons/thumb/6/6b/Ziggarat_of_Ur_001.jpg/1280px-Ziggarat_of_Ur_001.jpg
+place|طاق كسرى|2|58,41|1.50|thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/001125-TaqKasra-Iraq-IMG_7914-2.jpg/1280px-001125-TaqKasra-Iraq-IMG_7914-2.jpg
+place|نصب الشهيد ببغداد|2|50,53|1.33|thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/%D9%86%D8%B5%D8%A8_%D8%A7%D9%84%D8%B4%D9%87%D9%8A%D8%AF_2024.jpg/1280px-%D9%86%D8%B5%D8%A8_%D8%A7%D9%84%D8%B4%D9%87%D9%8A%D8%AF_2024.jpg
+place|قبة الصخرة|1|50,51|1.48|thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Jerusalem_DomeoftheRock_J65_%28cropped%29.JPG/1280px-Jerusalem_DomeoftheRock_J65_%28cropped%29.JPG
+place|جامع جينيه الطيني|3|51,44|1.50|thumb.wikimedia.org/wikipedia/commons/thumb/7/75/Djenne_great_mud_mosque.jpg/1280px-Djenne_great_mud_mosque.jpg
+place|تماثيل مواي|1|55,50|1.33|upload.wikimedia.org/wikipedia/commons/5/50/AhuTongariki.JPG
+place|قصر بوتالا|3|53,49|1.50|thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Potala.jpg/1280px-Potala.jpg
+place|قلعة هيميجي|3|50,47|1.50|thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/Himeji_castle_in_may_2015.jpg/1280px-Himeji_castle_in_may_2015.jpg
+place|جبل فوجي|1|50,49|2.04|thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/View_of_Mount_Fuji_from_%C5%8Cwakudani_20211202.jpg/1280px-View_of_Mount_Fuji_from_%C5%8Cwakudani_20211202.jpg
+place|صخرة أولورو|3|53,55|1.33|thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/ULURU.jpg/1280px-ULURU.jpg
+place|قوس النصر بباريس|2|53,47|1.50|thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/Arc_de_Triomphe_-_Ao%C3%BBt_2026.jpg/1280px-Arc_de_Triomphe_-_Ao%C3%BBt_2026.jpg
+place|الأتوميوم ببروكسل|3|48,46|0.79|thumb.wikimedia.org/wikipedia/commons/thumb/6/67/The_Atomium_during_civil_twilight_%28DSCF1135%29.jpg/1280px-The_Atomium_during_civil_twilight_%28DSCF1135%29.jpg
+place|بوابة براندنبورغ|2|50,49|1.50|thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Brandenburger_Tor_abends.jpg/1280px-Brandenburger_Tor_abends.jpg
+place|نافورة تريفي|2|50,49|1.50|thumb.wikimedia.org/wikipedia/commons/thumb/0/01/Trevi_Fountain_-_Roma_cropped.jpg/1280px-Trevi_Fountain_-_Roma_cropped.jpg
+place|هوا محل (قصر الرياح)|3|50,48|1.33|thumb.wikimedia.org/wikipedia/commons/thumb/4/41/East_facade_Hawa_Mahal_Jaipur_from_ground_level_%28July_2022%29_-_img_01.jpg/1280px-East_facade_Hawa_Mahal_Jaipur_from_ground_level_%28July_2022%29_-_img_01.jpg
+place|المعبد الذهبي بأمريتسار|3|50,47|1.50|thumb.wikimedia.org/wikipedia/commons/thumb/9/94/The_Golden_Temple_of_Amrithsar_7.jpg/1280px-The_Golden_Temple_of_Amrithsar_7.jpg
+place|قوس سانت لويس|3|30,40|1.03|thumb.wikimedia.org/wikipedia/commons/thumb/0/00/St_Louis_night_expblend_cropped.jpg/1280px-St_Louis_night_expblend_cropped.jpg
+place|لافتة هوليوود|2|51,44|1.50|thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/Hollywood_sign_%288485145044%29.jpg/1280px-Hollywood_sign_%288485145044%29.jpg
+place|متحف غوغنهايم بلباو|3|51,47|1.50|thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/Museo_Guggenheim%2C_Bilbao_%2831273245344%29.jpg/1280px-Museo_Guggenheim%2C_Bilbao_%2831273245344%29.jpg
+med|سماعة طبية|1|46,58|1.16|upload.wikimedia.org/wikipedia/commons/d/d2/Stethoscope-2.png
+med|منظار الأذن|2|51,49|1.49|thumb.wikimedia.org/wikipedia/commons/thumb/3/34/Ototskop_mit_Ohrtrichtern.jpg/1280px-Ototskop_mit_Ohrtrichtern.jpg
+med|مطرقة المنعكسات|2|50,51|1.75|thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Percussionshammer.jpg/1280px-Percussionshammer.jpg
+med|شوكة رنانة|2|48,48|1.55|upload.wikimedia.org/wikipedia/commons/b/b2/TuningFork659Hz.jpg
+med|قناع حنجري|3|43,46|1.33|upload.wikimedia.org/wikipedia/commons/4/42/Laryngeal_mask_100.jpg
+med|كيس الإنعاش (أمبو)|2|50,53|1.46|thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Ballon_ventilation_1.jpg/1280px-Ballon_ventilation_1.jpg
+med|سرنجة|2|51,48|1.33|thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Syringe2.jpg/1280px-Syringe2.jpg
+med|مشرط|1|38,53|0.52|upload.wikimedia.org/wikipedia/commons/9/92/Various_scalpels.png
+med|ملقط جراحي|2|60,46|2.22|thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Forceps_plastic.jpg/1280px-Forceps_plastic.jpg
+med|ملقط إرقاء الدم|3|58,58|1.21|upload.wikimedia.org/wikipedia/commons/4/49/Pinza_kocher.jpg
+med|خيوط الجراحة|2|46,58|1.00|thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Atraumatisches_Nahtmaterial_17.JPG/1280px-Atraumatisches_Nahtmaterial_17.JPG
+med|جهاز قياس الأوكسجين|2|36,57|1.87|thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/Wrist-oximeter.jpg/1280px-Wrist-oximeter.jpg
+med|جهاز قياس السكر|2|33,45|1.46|upload.wikimedia.org/wikipedia/commons/3/38/Glucose_meters.jpg
+med|مضخة الإنسولين|2|34,44|1.33|thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/Insulin_pump_and_infusion_set.JPG/1280px-Insulin_pump_and_infusion_set.JPG
+med|منظم ضربات القلب|2|50,49|0.94|thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/St_Jude_Medical_pacemaker_with_ruler.jpg/1280px-St_Jude_Medical_pacemaker_with_ruler.jpg
+med|صمام قلب صناعي|3|51,49|0.94|thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Mechanical_heart_valves.jpg/1280px-Mechanical_heart_valves.jpg
+med|جهاز التبخير (نبيولايزر)|1|57,46|0.96|thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/Nebulizerpipe.JPG/1280px-Nebulizerpipe.JPG
+med|سماعة أذن للصم|2|48,37|1.33|thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Hearing_aid_20080620.jpg/1280px-Hearing_aid_20080620.jpg
+med|منظار مهبلي|2|39,44|1.36|thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Sp%C3%A9culum_en_plastique.jpg/1280px-Sp%C3%A9culum_en_plastique.jpg
+med|مجهر|2|39,48|1.00|thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Ukrainian_microscope_%28cropped%29.jpg/1280px-Ukrainian_microscope_%28cropped%29.jpg
+med|جهاز الطرد المركزي|2|48,49|0.75|thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/Tabletop_centrifuge.jpg/1280px-Tabletop_centrifuge.jpg
+med|طبق بتري|2|51,50|1.33|thumb.wikimedia.org/wikipedia/commons/thumb/6/67/Antonio_e_Biagio_e_Cesare_Arrigo_Petri_dish.jpg/1280px-Antonio_e_Biagio_e_Cesare_Arrigo_Petri_dish.jpg
+med|المصباح الشقي|3|51,44|1.33|upload.wikimedia.org/wikipedia/commons/b/b2/Spaltlampe-2.jpg
+med|جهاز فحص النظر (فوروبتر)|3|51,53|1.40|thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/Geraet_beim_Optiker.jpg/1280px-Geraet_beim_Optiker.jpg
+med|حفّارة الأسنان|1|53,48|1.33|thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/Winkelst%C3%BCck_2009_46.JPG/1280px-Winkelst%C3%BCck_2009_46.JPG
+med|جهاز غسيل الكلى|2|57,48|0.70|thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Hemodialysismachine.jpg/1280px-Hemodialysismachine.jpg
+med|جبيرة جبس|1|48,47|0.81|thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Purple_short_leg_cast.JPG/1280px-Purple_short_leg_cast.JPG
+med|مثبت خارجي للعظم|3|46,51|0.83|thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Ilizarov_Apparatus_External_Fixator.JPG/1280px-Ilizarov_Apparatus_External_Fixator.JPG
+med|لولب رحمي|2|55,46|1.33|thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Mirena_IUD_with_hand.jpg/1280px-Mirena_IUD_with_hand.jpg
+med|حاضنة الخدّج|2|43,52|1.45|thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/Infant-Incubator-wBaby-1978-USA.jpg/1280px-Infant-Incubator-wBaby-1978-USA.jpg
+med|مقياس ذروة الجريان|3|53,51|1.56|thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Peak_flow_meter_horiz.jpg/1280px-Peak_flow_meter_horiz.jpg
+med|علبة تنظيم الحبوب|2|48,50|1.33|thumb.wikimedia.org/wikipedia/commons/thumb/8/87/Pilulier_semainier.JPG/1280px-Pilulier_semainier.JPG
+med|عاصبة (تورنيكيت)|2|46,47|1.51|thumb.wikimedia.org/wikipedia/commons/thumb/1/17/US_Army_soldier_demonstrates_the_proper_way_to_use_a_combat_action_tourniquet%2C_Nov._6%2C_2008_%28081106-D-1852B-012%29.jpg/1280px-US_Army_soldier_demonstrates_the_proper_way_to_use_a_combat_action_tourniquet%2C_Nov._6%2C_2008_%28081106-D-1852B-012%29.jpg
+thing|فرشة أسنان|2|51,55|1.33|thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Toothbrush_20050716_004.jpg/1280px-Toothbrush_20050716_004.jpg
+thing|مشط|2|46,52|1.50|thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/Plastic_comb%2C_2015-06-07.jpg/1280px-Plastic_comb%2C_2015-06-07.jpg
+thing|دبوس أمان|2|41,38|1.37|upload.wikimedia.org/wikipedia/commons/4/4d/Safety_Pin.jpg
+thing|سحّاب|2|50,44|1.33|thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Coil_plastic_and_metal_zippers.jpg/1280px-Coil_plastic_and_metal_zippers.jpg
+thing|دگمة|2|50,49|1.51|thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Reserveknapper_til_Hans%27_uniform.jpg/1280px-Reserveknapper_til_Hans%27_uniform.jpg
+thing|فيلكرو (لاصق)|2|50,49|1.50|thumb.wikimedia.org/wikipedia/commons/thumb/9/91/Velcro_Hooks.jpg/1280px-Velcro_Hooks.jpg
+thing|كشتبان|3|43,47|1.38|upload.wikimedia.org/wikipedia/commons/a/a4/Fingerhut.jpg
+thing|مفتاح الفلين|2|36,48|1.22|thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Corkscrews_December_2014-1.jpg/1280px-Corkscrews_December_2014-1.jpg
+thing|خفاقة بيض|2|41,55|1.23|upload.wikimedia.org/wikipedia/commons/8/85/Schneebesen1.JPG
+thing|مبشرة|2|46,44|1.30|thumb.wikimedia.org/wikipedia/commons/thumb/4/43/Kuechenreibe_%28fcm%29.jpg/1280px-Kuechenreibe_%28fcm%29.jpg
+thing|مصفاة|1|51,47|1.50|thumb.wikimedia.org/wikipedia/commons/thumb/4/48/Ge%C3%ABmailleerd_vergiet_-_INDUS_V08877.jpg/1280px-Ge%C3%ABmailleerd_vergiet_-_INDUS_V08877.jpg
+thing|هرّاسة ثوم|2|51,50|1.45|upload.wikimedia.org/wikipedia/commons/b/b2/Garlic_Press_and_Garlic.jpg
+thing|هاون|2|55,56|1.16|thumb.wikimedia.org/wikipedia/commons/thumb/a/af/White-Mortar-and-Pestle.jpg/1280px-White-Mortar-and-Pestle.jpg
+thing|قدر ضغط|1|45,45|1.53|thumb.wikimedia.org/wikipedia/commons/thumb/5/58/Pressure_cooker.jpg/1280px-Pressure_cooker.jpg
+thing|ركوة موكا|2|45,54|0.87|upload.wikimedia.org/wikipedia/commons/4/4f/Moka_Express_Bialetti.png
+thing|دلة قهوة تركية (جزوة)|2|46,47|0.86|thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/T%C3%BCrk_Kahvesi_-_Bakir_Cezve.jpg/1280px-T%C3%BCrk_Kahvesi_-_Bakir_Cezve.jpg
+thing|سماور|1|50,45|0.74|thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Fomin_samovar.jpg/1280px-Fomin_samovar.jpg
+thing|محمصة خبز|2|51,25|1.04|thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/Consumer_Reports_-_Hamilton_Beach_Digital_toaster.tiff/lossless-page1-960px-Consumer_Reports_-_Hamilton_Beach_Digital_toaster.tiff.png
+thing|مصباح LED صغير|2|45,46|0.75|upload.wikimedia.org/wikipedia/commons/e/e6/RGB-%D1%81%D0%B2%D0%B5%D1%82%D0%BE%D0%B4%D0%B8%D0%BE%D0%B4_%D1%87%D0%B5%D1%82%D1%8B%D1%80%D0%B5%D1%85%D0%BA%D0%BE%D0%BD%D1%82%D0%B0%D0%BA%D1%82%D0%BD%D1%8B%D0%B9_f002.jpg
+thing|گلوب (مصباح)|1|48,59|0.60|upload.wikimedia.org/wikipedia/commons/b/b4/Gluehlampe_01_KMJ.png
+thing|شمعة|2|50,57|0.79|thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/LA2_Skultuna_kontorsljusstake.jpg/1280px-LA2_Skultuna_kontorsljusstake.jpg
+thing|علبة كبريت|2|48,41|1.50|thumb.wikimedia.org/wikipedia/commons/thumb/8/83/003_Welth%C3%B6lzer_anagoria.JPG/1280px-003_Welth%C3%B6lzer_anagoria.JPG
+thing|قفل|1|53,48|1.33|upload.wikimedia.org/wikipedia/commons/4/48/Padlock_kl%C3%B3dka_ubt.JPG
+thing|ساعة رملية|2|50,50|0.64|upload.wikimedia.org/wikipedia/commons/9/9e/Half-hour_sand_glass_MET_ES268.jpg
+thing|معداد|2|50,44|1.42|thumb.wikimedia.org/wikipedia/commons/thumb/a/af/Abacus_%28PSF%29.png/1280px-Abacus_%28PSF%29.png
+thing|بوصلة|1|50,61|1.11|thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/2016_Busola.JPG/1280px-2016_Busola.JPG
+thing|سدسية بحرية|3|51,46|0.75|upload.wikimedia.org/wikipedia/commons/a/a7/Sextant.jpg
+thing|مترونوم|3|50,39|1.78|thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/Metronome.webm/1280px-Metronome.webm.jpg
+thing|آلة كاتبة|1|53,43|1.05|thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/MEK_II-371.jpg/1280px-MEK_II-371.jpg
+thing|شريط كاسيت|2|45,53|1.54|thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/Compactcassette.jpg/1280px-Compactcassette.jpg
+thing|قرص مرن (فلوبي)|2|88,55|2.06|thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Floppy_disk_2009_G1.jpg/1280px-Floppy_disk_2009_G1.jpg
+thing|أسطوانة|1|58,53|2.56|thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/Vinilos_distintos_tama%C3%B1os.jpg/1280px-Vinilos_distintos_tama%C3%B1os.jpg
+thing|گرامافون|2|43,46|0.79|thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Edison_and_phonograph_edit1.jpg/1280px-Edison_and_phonograph_edit1.jpg
+thing|تلفون قرص|2|57,32|0.86|thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Rotarydial.JPG/1280px-Rotarydial.JPG
+thing|مكعب روبيك|1|51,53|1.00|upload.wikimedia.org/wikipedia/commons/6/61/Rubiks_cube_solved.jpg
+thing|دومينو|2|51,44|1.33|upload.wikimedia.org/wikipedia/commons/a/ae/Dominospiel.JPG
+thing|زار (نرد)|2|46,45|1.15|upload.wikimedia.org/wikipedia/commons/1/1c/6sided_dice_%28cropped%29.jpg
+thing|شطرنج|1|46,45|1.09|upload.wikimedia.org/wikipedia/commons/6/6f/ChessSet.jpg
+thing|يويو|2|50,52|1.50|thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Yo-Yo-Plastic-Toy-Green.jpg/1280px-Yo-Yo-Plastic-Toy-Green.jpg
+thing|ماتريوشكا|2|50,46|1.33|thumb.wikimedia.org/wikipedia/commons/thumb/7/71/Russian-Matroshka.jpg/1280px-Russian-Matroshka.jpg
+thing|بوميرانغ|2|53,47|1.62|thumb.wikimedia.org/wikipedia/commons/thumb/5/54/%22Egyptian_boomerang%22_%283210654118%29.jpg/1280px-%22Egyptian_boomerang%22_%283210654118%29.jpg
+thing|كباسة|2|43,50|1.54|thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/2017_Zszywacz_biurowy.jpg/1280px-2017_Zszywacz_biurowy.jpg
+thing|مشبك ورق|2|57,52|1.15|thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Wanzijia.jpg/1280px-Wanzijia.jpg
+thing|مبراة|1|51,49|1.50|thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/Sharpener_with_Pencil.jpg/1280px-Sharpener_with_Pencil.jpg
+thing|مسطرة حاسبة|3|53,49|1.78|thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Sliderule.PickettN902T.agr.jpg/1280px-Sliderule.PickettN902T.agr.jpg
+thing|قدمة (فيرنية)|3|48,53|1.33|thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Caliper_detail_view.jpeg/1280px-Caliper_detail_view.jpeg
+thing|درنفيس|2|45,48|2.79|thumb.wikimedia.org/wikipedia/commons/thumb/1/1c/Screw_Driver_display.jpg/1280px-Screw_Driver_display.jpg
+thing|سبانة (رنش)|2|50,20|0.72|thumb.wikimedia.org/wikipedia/commons/thumb/4/44/Adjustablewrenches.jpg/1280px-Adjustablewrenches.jpg
+thing|قبّان ماي (ميزان بنّاء)|2|46,48|1.33|upload.wikimedia.org/wikipedia/commons/b/ba/DetalleNivelDeBurbuja.jpg
+thing|شريط قياس|2|46,55|1.00|upload.wikimedia.org/wikipedia/commons/0/03/Tape_Measure_25%27_Klein_Tools.jpg
+thing|پلك سيارة (شمعة إشعال)|2|53,50|1.33|thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Buj%C3%ADa_Bosch_Yttrium_Super_Plus.JPG/1280px-Buj%C3%ADa_Bosch_Yttrium_Super_Plus.JPG
+thing|قرص البريك|2|57,43|1.19|thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Disk_brake_dsc03682.jpg/1280px-Disk_brake_dsc03682.jpg
+thing|عداد السرعة|2|38,52|1.78|thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Toyota_Corolla_2016_speedometer.jpg/1280px-Toyota_Corolla_2016_speedometer.jpg
+thing|عود|1|51,42|0.74|thumb.wikimedia.org/wikipedia/commons/thumb/9/92/%C5%AAd_MET_DP340079.jpg/1280px-%C5%AAd_MET_DP340079.jpg
+thing|قانون|2|55,50|1.33|thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/Q%C4%81n%C5%ABn_-_MET_89.4.330.jpg/1280px-Q%C4%81n%C5%ABn_-_MET_89.4.330.jpg
+thing|قيثارة|2|53,52|0.80|upload.wikimedia.org/wikipedia/commons/4/4e/Harp.png
+thing|أكورديون|1|50,59|0.74|upload.wikimedia.org/wikipedia/commons/7/79/A_converter_free-bass_piano-accordion_and_a_Russian_bayan.jpg
+thing|ساكسفون|2|55,53|1.27|thumb.wikimedia.org/wikipedia/commons/thumb/9/97/Eight_saxophone_sizes_smaller.png/1280px-Eight_saxophone_sizes_smaller.png
+thing|مزمار القربة|2|46,49|1.50|thumb.wikimedia.org/wikipedia/commons/thumb/4/44/Scotland_Independence_March%2C_28_March_2026_%2832%29.jpg/1280px-Scotland_Independence_March%2C_28_March_2026_%2832%29.jpg
+thing|هارمونيكا|1|50,50|1.33|thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/16-hole_chrom_10-hole_diatonic.jpg/1280px-16-hole_chrom_10-hole_diatonic.jpg
+thing|كمان|2|43,45|0.74|upload.wikimedia.org/wikipedia/commons/1/1b/Violin_VL100.png
+thing|دربكة|2|46,50|0.75|upload.wikimedia.org/wikipedia/commons/b/bb/Goblet_drum_01.jpg
+thing|نرگيلة|1|45,47|0.75|upload.wikimedia.org/wikipedia/commons/c/cc/Traditional_Brass_Hookah.jpg
+thing|مسبحة|2|38,51|1.25|upload.wikimedia.org/wikipedia/commons/c/cd/Masbaha.jpg
+thing|شمسية|2|43,55|1.33|upload.wikimedia.org/wikipedia/commons/8/87/M0354_000727-005_1.jpg
+thing|ناظور|1|51,38|1.46|upload.wikimedia.org/wikipedia/commons/9/90/Binocular_with_8x_magnification_and_42_mm_lens_diameter.jpg`;
+/* منو المريض؟: المستوى|خمس معلومات بالترتيب|التشخيص الصح~غلط~غلط~غلط|ملاحظة */
+const PATIENT_DB = `1|شاب عمره 20 سنة يشتكي من ألم بطن~الألم بدأ حول السرة وبعدها نزل لليمين~فاقد الشهية وعنده غثيان وحرارة 38~ألم عند الضغط على نقطة ماكبرني~السونار: أنبوب مسدود قطره 9 ملم|التهاب الزائدة الدودية~حصوة كلية~داء كرون~انفجار كيس مبيض|
+1|رجل عمره 58 سنة، ألم بنص الصدر من ساعة~مدخن وعنده ضغط وسكر~يتعرق، والألم ينزل لليد اليسرى~ضغطه 100/60 والفحص شبه طبيعي~التخطيط: ارتفاع ST بالأقطاب الأمامية|احتشاء عضلة القلب~التهاب التامور~تسلخ الأبهر~انصمام رئوي|
+2|امرأة عمرها 35 سنة، ضيق نفس مفاجئ~رجعت أمس من سفرة طيارة طويلة وتاخذ حبوب منع الحمل~نبضها 120 وأوكسجينها 89%~ساقها اليسرى منتفخة ومؤلمة~CT: نقص امتلاء بالشريان الرئوي|انصمام رئوي~استرواح الصدر~ذات الرئة~نوبة ربو|
+2|شاب طويل ونحيف عمره 22، ألم صدر حاد فجأة~مدخن، وما عنده أمراض~ضيق نفس، والألم يزيد ويه الشهيق~أصوات التنفس ضعيفة بجهة وحدة والقرع رنان~الأشعة: خط جنب بعيد عن جدار الصدر|استرواح الصدر التلقائي~انصمام رئوي~التهاب الجنبة~كسر ضلع|
+3|رجل عمره 62، ألم صدر تمزقي شديد فجأة~عنده ضغط مزمن وما ياخذ علاجه~الألم انتقل للظهر بين الكتفين~فرق بالضغط بين اليدين 30 ملم~الأشعة: توسع المنصف|تسلخ الأبهر~احتشاء القلب~انصمام رئوي~تمزق المريء|
+3|رجل عمره 45، ألم صدر شديد بعد استفراغ قوي~كان بعزيمة وشرب هواية~حرارة وتسرع نبض~فرقعة تحت جلد الرقبة~الأشعة: هواء بالمنصف وانصباب جنب أيسر|تمزق المريء (بورهاف)~تمزق مالوري وايس~احتشاء القلب~قرحة مثقوبة|
+3|شاب عمره 26، ألم صدر بعد رشح بأسبوع~الألم يخف إذا ينحني لكدام~حرارة خفيفة~احتكاك يسمع بالسماعة~التخطيط: ارتفاع ST منتشر ونزول PR|التهاب التامور~احتشاء القلب~التهاب الجنبة~انصمام رئوي|
+2|امرأة عمرها 30، خفقان ونزول وزن~أكلها زايد وما تتحمل الحر~رجفة بالأصابع وتعرق~جحوظ بالعيون وتضخم منتشر بالغدة~TSH واطي كلش وأجسام TRAb موجبة|داء غريفز~التهاب هاشيموتو~ورم القواتم~اضطراب القلق|
+2|امرأة عمرها 48، تعب وزيادة وزن~إمساك وجلد جاف وما تتحمل البرد~نبض بطيء وصوت خشن~تأخر رجوع منعكس الكاحل~TSH عالي وأجسام anti-TPO موجبة|التهاب هاشيموتو~داء غريفز~متلازمة كوشنغ~فقر الدم|
+3|امرأة عمرها 40، سمنة بالجذع والأطراف نحيفة~ضغط وسكر جديد عليها~خطوط بنفسجية عريضة بالبطن~كدمات سهلة وضعف بعضلات الفخذ~كورتيزول البول 24 ساعة عالي|متلازمة كوشنغ~متلازمة المبيض متعدد الكيسات~قصور الدرقية~داء أديسون|
+3|امرأة عمرها 34، تعب ونزول وزن ودوخة من توقف~تشتهي الملح~لون الجلد صار أغمق، خصوصاً خطوط الكف~ضغطها 85/50~صوديوم واطي، بوتاسيوم عالي، وACTH عالي|داء أديسون~قصور النخامية~قصور الدرقية~داء ترسب الأصبغة|
+3|رجل عمره 42، نوبات صداع وتعرق وخفقان~النوبة تجي وتروح خلال نص ساعة~ضغطه وقت النوبة 220/120~بينهن ضغطه شبه طبيعي~ميتانفرين البلازما عالي وكتلة بالكظر|ورم القواتم~نوبات الهلع~فرط الألدوستيرون~داء غريفز|
+3|رجل عمره 50، ضغط ما ينزل بثلاث أدوية~ضعف عضلات وتشنجات~ما عنده وذمة~البوتاسيوم 2.8~الألدوستيرون عالي والرينين واطي|فرط الألدوستيرون الأولي (كون)~ورم القواتم~تضيق الشريان الكلوي~متلازمة كوشنغ|
+3|رجل عمره 46، صداع وتعرق زايد~يكول خاتمه ونعاله صارن صغار عليه~فراغات بين الأسنان وفك بارز~سكر جديد وضغط~IGF-1 عالي|ضخامة الأطراف~قصور الدرقية~داء باجيت~متلازمة كوشنغ|
+2|شاب عمره 17، ألم بطن واستفراغ~من أسبوعين يشرب ماي هواية ويتبول هواية~تنفسه عميق وسريع~ريحة نفسه مثل الفواكه~سكر 480 وكيتونات وpH 7.1|حماض كيتوني سكري~التهاب الزائدة~تسمم غذائي~التهاب البنكرياس|
+3|رجل عمره 78، تشوش وجفاف شديد~سكري نوع ثاني وصار عنده التهاب بول~ضغطه واطي ولسانه ناشف~ما بيه ريحة كيتون والتنفس طبيعي~سكر 950 وأوزمولية 360|حالة فرط الأوزمولية السكرية~حماض كيتوني سكري~سكتة دماغية~حماض لبني|
+3|امرأة عمرها 55، حصو كلى متكرر~تعب وإمساك وألم عظام~كآبة خفيفة~فحصها تقريباً طبيعي~كالسيوم عالي وPTH عالي|فرط جارات الدرقية الأولي~الورم النقوي المتعدد~الساركويد~تسمم فيتامين D|
+3|امرأة عمرها 38 بعد عملية الدرقية بيوم~تنميل حول الفم والأصابع~تشنج بعضلات اليد~نقرة على الخد تسوي رفّة بالوجه~QT طويل بالتخطيط|نقص الكالسيوم~نقص البوتاسيوم~فرط التهوية النفسي~نقص السكر|
+3|رجل عمره 35 بعد ضربة راس، يتبول 10 لترات باليوم~عطشان طول الوقت ويريد ماي بارد~سكره طبيعي~صوديوم 150 وبول مخفف كلش~البول يتركز بعد إعطاء ديزموبرسين|السكري الكاذب المركزي~السكري الكاذب الكلوي~عطاش نفسي~متلازمة SIADH|
+3|رجل عمره 66 مدخن، تشوش وغثيان~سعلة من شهرين~ما عنده وذمة ولا جفاف~صوديوم 118 وبول مركز~كتلة مركزية بالرئة|متلازمة SIADH~داء أديسون~السكري الكاذب~قصور القلب|من سرطان الرئة صغير الخلايا غالباً.
+1|طفل عمره 7 سنين، صفير بالصدر~يزيد بالليل وبالرياضة~عنده أكزيما وأبوه عنده حساسية~صفير زفيري بالجهتين~يتحسن واضح بعد السالبوتامول|الربو~جسم غريب بالقصبات~التهاب القصيبات~التليف الكيسي|
+2|طفل عمره سنتين، سعال مفاجئ~كان يلعب ويأكل فستق~قبلها كان طبيعي تماماً~صفير بجهة وحدة بس~الأشعة بالزفير: رئة وحدة منتفخة|جسم غريب بالقصبات~نوبة ربو~الخانوق~ذات الرئة|
+2|طفل عمره سنتين، سعلة مثل نباح الچلب~رشح من يومين~صوته مبحوح~صرير شهيقي يزيد بالبكي~الأشعة: علامة برج الكنيسة|الخانوق~التهاب لسان المزمار~جسم غريب~السعال الديكي|
+3|طفل عمره 4 سنين، حرارة 40 وبلع مؤلم~ما ملقّح~گاعد ومنحني لكدام ولعابه يسيل~صوته مخنوق وخايف ياخذ نفس~الأشعة الجانبية: علامة الإبهام|التهاب لسان المزمار~الخانوق~خراج حول اللوزة~جسم غريب|لا تفحص الحلق قبل تأمين المجرى الهوائي.
+2|رضيع عمره 5 أسابيع، استفراغ بعد كل رضعة~الاستفراغ قذفي وما بيه صفراء~يرجع جوعان مباشرة~كتلة مثل الزيتونة فوق السرة~قلاء استقلابي ويه نقص كلور وبوتاسيوم|تضيق البواب~الارتجاع~الانغلاف المعوي~سوء دوران الأمعاء|
+2|رضيع عمره 8 أشهر، نوبات بكي ويسحب رجليه~بين النوبات يهدأ ويخمل~استفراغ~براز مثل مربى الفراولة~السونار: علامة الهدف|الانغلاف المعوي~تضيق البواب~التهاب الأمعاء~رتج ميكل|
+3|طفل عمره 2 سنة، نزف شرجي بدون ألم~النزف أحمر وكثير~ما عنده حرارة ولا استفراغ~بطنه لين~مسح التكنيشيوم يبين مخاطية معدة هاجرة|رتج ميكل~الانغلاف المعوي~الشق الشرجي~سليلة مستقيمية|
+3|طفل عمره 3 سنين، حرارة من 6 أيام~عيونه حمر بدون قيح~لسان الفراولة وشفايف متشققة~طفح وتورم بالكفين وعقدة بالرقبة~الإيكو: توسع بالشرايين التاجية|داء كاواساكي~الحمى القرمزية~الحصبة~متلازمة ستيفنز جونسون|
+2|طفل عمره 6 سنين، طفح بالساقين~رشح قبل أسبوعين~ألم مفاصل وألم بطن~الطفح فرفرية مرتفعة تنجس، والصفائح طبيعية~دم بالبول وترسب IgA|فرفرية هينوخ شونلاين~فرفرية نقص الصفائح ITP~التهاب السحايا~الذئبة الحمراء|
+2|طفل عمره 4 سنين، كدمات ونقاط حمر~رشح قبل أسبوعين~حالته العامة زينة~ما بيه تضخم طحال~الصفائح 8 آلاف وباقي الدم طبيعي|فرفرية نقص الصفائح ITP~ابيضاض الدم الحاد~فرفرية هينوخ شونلاين~الهيموفيليا|
+3|طفل عمره 5 سنين، تعب وشحوب وحرارة~ألم بالعظام يكعده من النوم~كدمات~تضخم عقد وطحال~أرومات 60% بالدم|ابيضاض الدم اللمفاوي الحاد~فرفرية ITP~فقر الدم اللاتنسجي~التهاب المفاصل الشبابي|
+2|طفل عمره 5 سنين، وجهه منفوخ الصبح~البطن والساقين وارمة~ضغطه طبيعي~البول رغوي~بروتين بول شديد وألبومين 1.8|المتلازمة الكلوية~التهاب كبيبات الكلى~قصور القلب~كواشيوركور|بالأطفال غالباً داء التغير الأدنى.
+3|طفل عمره 8 سنين، بوله لون الشاي~التهاب بلعوم قبل أسبوعين~وجهه منفوخ~ضغطه 150/95~C3 واطي وأسطوانات دم بالبول|التهاب كبيبات الكلى بعد العقديات~المتلازمة الكلوية~داء بيرجر IgA~التهاب المسالك|
+3|طفل عمره 4 سنين، إسهال مدمى قبل أسبوع~أكل همبرغر نص استواء~هسه شاحب وبوله قليل~كرياتينين عالي وصفائح واطية~خلايا مجزأة بلطاخة الدم|متلازمة انحلال الدم اليوريمية~فرفرية هينوخ شونلاين~ITP~الملاريا|من الإيكولاي O157 غالباً.
+2|طفل عمره سنة ونص، التهابات رئة متكررة~وزنه واطي~برازه دهني وكثير~أمه تكول طعمه مالح من أبوسه~كلور العرق 85|التليف الكيسي~السيلياك~الربو~نقص المناعة|
+3|ولد عمره 4 سنين، يطيح هواية وما يصعد الدرج~تأخر بالمشي~ربلة الساق كبيرة~يقوم من الگاع ويتسلق على رجليه بإيده~CK فوق 10 آلاف|ضمور دوشين~ضمور بيكر~الشلل الدماغي~غيلان باريه|العلامة اسمها غاورز.
+3|رضيع عمره 6 أسابيع، يرقان مستمر~براز أبيض طيني~بول غامق~كبد متضخم~البيليروبين المباشر عالي وما تنشاف المرارة بالسونار|رتق القنوات الصفراوية~يرقان حليب الأم~متلازمة كريغلر نجار~انحلال الدم|
+2|شاب عمره 19، حرارة وصداع شديد~طالب بسكن داخلي~يتضايق من الضوء~تصلب رقبة وفرفرية بالساقين~السائل الشوكي: عدلات كثيرة وسكر واطي|التهاب السحايا بالمكورات السحائية~الشقيقة~نزف تحت العنكبوتية~التهاب الدماغ الفيروسي|
+3|رجل عمره 52، أسوأ صداع بحياته~وصل لذروته بثواني~استفراغ وتصلب رقبة~بدون حرارة~CT: دم بالصهاريج القاعدية|نزف تحت العنكبوتية~التهاب السحايا~الشقيقة~خثار الجيوب الوريدية|
+3|شاب انضرب على صدغه بلعبة~غاب عن الوعي شوية وصحى وسولف~بعد ساعتين تدهور~حدقة وحدة توسعت~CT: نزف بشكل عدسة محدبة|نزف فوق الجافية~نزف تحت الجافية~نزف تحت العنكبوتية~ارتجاج الدماغ|
+3|رجل عمره 80 ياخذ وارفارين، تشوش يزيد~صار من أسابيع~وقع وقعة خفيفة قبل شهر~ضعف خفيف بجهة~CT: تجمع هلالي|نزف تحت الجافية المزمن~نزف فوق الجافية~الزهايمر~ورم الدماغ|
+2|امرأة عمرها 70، ضعف مفاجئ باليمين~عندها رجفان أذيني~ما تكدر تحچي~صار قبل ساعة~CT ما بيه نزف|سكتة دماغية إقفارية~نزف دماغي~شلل بيل~نقص السكر|
+1|امرأة عمرها 32، وجهها انعوج بجهة وحدة~صحت من النوم هيج~ألم ورا الأذن~ما تكدر تغمض عينها ولا ترفع حاجبها~الأطراف طبيعية تماماً|شلل بيل~سكتة دماغية~التصلب المتعدد~ورم العصب السمعي|
+3|امرأة عمرها 28، فقدت النظر بعين وحدة مع ألم بحركتها~قبل سنة صار عندها تنميل راح وحده~الأعراض تزيد بالحر~إحساس كهرباء إذا تنزل راسها~الرنين: لويحات حول البطينات|التصلب المتعدد~سكتة دماغية~الشقيقة~نقص B12|
+3|شاب عمره 25، ضعف بدأ بالرجلين وصعد~إسهال قبل أسبوعين~تنميل بسيط~المنعكسات مختفية~السائل الشوكي: بروتين عالي وخلايا طبيعية|متلازمة غيلان باريه~الوهن العضلي~شلل الأطفال~التهاب النخاع المستعرض|
+3|امرأة عمرها 30، ازدواج رؤية يزيد العصر~جفونها تنزل~تتعب من المضغ~الثلج على الجفن يحسّنه~أجسام مضادة لمستقبل الأستيل كولين|الوهن العضلي الوبيل~متلازمة لامبرت إيتون~التصلب المتعدد~شلل العصب الثالث|
+3|رجل عمره 60 مدخن، ضعف بعضلات الفخذ~القوة تتحسن مؤقتاً بالاستعمال~حلقه ناشف~المنعكسات ضعيفة~كتلة رئة وأجسام ضد قنوات الكالسيوم|متلازمة لامبرت إيتون~الوهن العضلي الوبيل~التهاب العضلات~داء باركنسون|
+2|رجل عمره 68، رجفة بإيد وحدة وقت الراحة~خطه صار صغير~وجهه بدون تعابير~مشيته خطوات قصيرة وتصلب مثل المسنن~يتحسن بالليفودوبا|داء باركنسون~الرعاش الأساسي~داء ويلسون~استسقاء الراس سوي الضغط|
+3|رجل عمره 72، ينسى من شهور~صار يتبول بدون سيطرة~رجليه كأنها ملزوگة بالگاع~ما بيه رجفة~CT: بطينات متوسعة بدون ضمور مناسب|استسقاء الراس سوي الضغط~الزهايمر~باركنسون~الخرف الوعائي|
+3|شاب عمره 18، رجفة وتغير سلوك~درجاته نزلت~إنزيمات الكبد عالية~حلقة بنية حول القرنية~سيرولوبلازمين واطي|داء ويلسون~داء هنتنغتون~ترسب الأصبغة الدموية~باركنسون الشبابي|
+3|رجل عمره 41، حركات راقصة بالأطراف~صار عصبي ومكتئب~أبوه مات بنفس المرض~ذاكرته تضعف~الرنين: ضمور النواة المذنبة|داء هنتنغتون~داء ويلسون~كوريا سيدنهام~باركنسون|
+3|رجل عمره 55، ضعف بالإيد وضمور~صار يغص بالأكل~رفّات بالعضلات واللسان~منعكسات زايدة بنفس الوقت~الإحساس طبيعي|التصلب الجانبي الضموري ALS~التصلب المتعدد~الوهن العضلي~اعتلال الأعصاب السكري|
+3|رجل عمره 48 يشرب كحول هواية، تشوش~مشيته مترنحة~نحيف~عيونه ما تتحرك زين ورأرأة~يتحسن بعد الثيامين|اعتلال فيرنيكه~السكتة المخيخية~الهذيان الارتعاشي~اعتلال الدماغ الكبدي|
+3|امرأة عمرها 72، صداع جديد بالصدغ~فكها يوجعها من تمضغ~رؤيتها غبشت للحظات~شريان الصدغ مؤلم ومتثخن~ESR فوق 100|التهاب الشريان الصدغي~الشقيقة~الزرق الحاد~ألم العصب الخامس|ابدأ الستيرويد قبل الخزعة.
+2|امرأة عمرها 60، ألم وجه مثل الكهرباء~ثواني ويروح~ينبدي من تفريش الأسنان~الفحص العصبي طبيعي~تتحسن بالكاربامازيبين|ألم العصب الخامس~الصداع العنقودي~التهاب الجيوب~التهاب الشريان الصدغي|
+3|رجل عمره 35، ألم شديد حول عين وحدة~يجي كل ليلة بنفس الوقت~دمع وسيلان أنف بنفس الجهة~يتمشى وما يستقر~يتحسن بالأوكسجين|الصداع العنقودي~الشقيقة~الزرق الحاد~ألم العصب الخامس|
+3|امرأة عمرها 27 سمينة، صداع يزيد بالصبح~رؤيتها تظلم لحظات~طنين نبضي~وذمة حليمة العصب البصري~الرنين طبيعي وضغط السائل الشوكي عالي|ارتفاع ضغط القحف مجهول السبب~ورم دماغي~الشقيقة~التهاب السحايا|
+2|رجل عمره 65، عين حمرة مؤلمة وغثيان~بدأ وهو بالسينما~يشوف هالات حول الضوء~الحدقة نص متوسعة وما تتفاعل~ضغط العين 55|الزرق الحاد مغلق الزاوية~التهاب الملتحمة~التهاب القزحية~الشقيقة|
+3|رجل عمره 59، ستارة نزلت على نظره~قبلها شاف ومضات ونقاط سود~عنده قصر نظر عالي~ما بيه ألم~قاع العين: شبكية رافعة|انفصال الشبكية~انسداد شريان الشبكية~الساد~الزرق الحاد|
+3|رجل عمره 70، فقد نظر عين وحدة فجأة بدون ألم~عنده رجفان أذيني~صار خلال ثواني~الحدقة ما تتفاعل زين~قاع العين: شحوب وبقعة حمراء كرزية|انسداد شريان الشبكية المركزي~انفصال الشبكية~التهاب العصب البصري~الزرق الحاد|
+2|امرأة عمرها 45 سمينة، ألم فوق البطن يمين~يجي بعد الأكل الدسم~حرارة 38.3~توقف نفسها من تضغط تحت الضلع اليمين~سونار: حصى وجدار مرارة متثخن|التهاب المرارة الحاد~القرحة الهضمية~التهاب الكبد~التهاب البنكرياس|
+3|رجل عمره 66، ألم بطن يمين وحرارة ورجفة~يرقان~عنده تاريخ حصى~ضغطه نزل وتشوش~سونار: القناة الصفراوية متوسعة|التهاب الأقنية الصفراوية الصاعد~التهاب المرارة~التهاب الكبد A~خراج الكبد|
+2|رجل عمره 44، ألم فوق المعدة يطلع للظهر~شرب كحول هواية أمس~استفراغ مستمر~يرتاح شوية من يگعد وينحني~ليباز 10 أضعاف الطبيعي|التهاب البنكرياس الحاد~قرحة مثقوبة~احتشاء القلب~التهاب المرارة|
+3|رجل عمره 67، يرقان بدون ألم~نزل 12 كيلو~سكر جديد عليه~المرارة تنلمس وما توجع~CT: كتلة براس البنكرياس|سرطان البنكرياس~حصوة بالقناة الصفراوية~التهاب الكبد~تشمع الكبد|
+2|رجل عمره 50، ألم بطن مفاجئ مثل السكين~ياخذ مسكنات لمفاصله هواية~ما يتحرك من الألم~بطنه مثل اللوح~الأشعة: هواء تحت الحجاب|قرحة مثقوبة~التهاب البنكرياس~التهاب الزائدة~حصوة كلية|
+2|امرأة عمرها 33، إسهال وانتفاخ ونزول وزن~يزيد بعد الخبز والمعكرونة~فقر دم بنقص الحديد~طفح يحك بالمرافق~أجسام ضد الترانسغلوتاميناز|السيلياك~متلازمة القولون العصبي~داء كرون~عدم تحمل اللاكتوز|
+3|شاب عمره 24، إسهال وألم بطن يمين~نزل وزنه وبيه ناسور شرجي~تقرحات بالفم~القولون: إصابات متقطعة وحصى مرصوفة~الخزعة: أورام حبيبية غير متجبنة|داء كرون~التهاب القولون التقرحي~سل الأمعاء~السيلياك|
+3|امرأة عمرها 29، إسهال مدمى ومخاط~تروح للحمام 10 مرات وعندها زحير~الأعراض من شهر~الالتهاب متصل ويبدأ من المستقيم~خزعة: خراجات الخبايا|التهاب القولون التقرحي~داء كرون~القولون العصبي~الزحار الأميبي|
+3|امرأة عمرها 75 بالمستشفى، إسهال كثير~تاخذ كليندامايسين من أسبوع~كريات البيض 25 ألف~بطنها منتفخ~المنظار: أغشية كاذبة صفراء|التهاب القولون بالمطثية العسيرة~نقص تروية القولون~التهاب القولون التقرحي~التهاب الرتوج|
+2|رجل عمره 63، ألم أسفل البطن يسار~إمساك مزمن~حرارة 38.4~مضض بالحفرة الحرقفية اليسرى~CT: جيوب بالسيني ودهون ملتهبة|التهاب الرتوج~سرطان القولون~التهاب الزائدة~حصوة حالب|
+3|رجل عمره 74 عنده رجفان أذيني، ألم بطن شديد~الألم أكبر هواية من الفحص~استفراغ وإسهال بعدين~لاكتات عالي~CT أوعية: انسداد المساريقي العلوي|نقص تروية المساريق الحاد~التهاب البنكرياس~التهاب الرتوج~انسداد الأمعاء|
+2|رجل عمره 70، إمساك ووزنه ينزل~تعب من شهور~فقر دم بنقص الحديد~دم خفي بالبراز~المنظار: كتلة تضيق القولون|سرطان القولون~البواسير~القولون العصبي~داء الرتوج|
+3|رجل عمره 52، صعوبة بلع للصلب والسائل سوا~من سنة ويرجّع أكل مو مهضوم~نزل وزنه~المنظار ما بيه كتلة~الباريوم: منقار الطير|تعذر الارتخاء المريئي (أكالازيا)~سرطان المريء~الارتجاع~تصلب الجلد|
+3|رجل عمره 55 عنده كبد دهني كحولي، استفراغ دم غزير~بطنه منتفخ بسوائل~عناكب وعائية بالصدر~طحاله كبير~المنظار: أوردة مريئية متوسعة|دوالي المريء النازفة~تمزق مالوري وايس~قرحة المعدة~سرطان المعدة|
+3|رجل عمره 50، سكر وتعب~جلده صار برونزي~ألم بمفاصل الأصابع الثانية والثالثة~كبده متضخم~فيريتين 2500 وإشباع الترانسفرين 80%|داء ترسب الأصبغة الدموية~داء أديسون~داء ويلسون~الروماتويد|
+3|امرأة عمرها 50، حكة بكل الجسم~تعب من شهور~صفائح صفراء حول العيون~ALP عالي~أجسام ضد الميتوكوندريا AMA|التهاب الأقنية الصفراوية الأولي PBC~التهاب الأقنية المصلب~التهاب الكبد C~حصى المرارة|
+2|رجل عمره 36، ألم خاصرة يجي موجات~يتقلب وما يستقر~الألم ينزل للخصية~دم مجهري بالبول~CT بدون صبغة: 5 ملم بالحالب|حصوة الحالب~التواء الخصية~التهاب الزائدة~التهاب الحويضة|
+2|امرأة عمرها 26، حرارة ورجفة وألم خاصرة~حرقة بول من يومين~غثيان~ألم عند القرع على الخاصرة~بول: كريات بيض وأسطوانات بيضاء|التهاب الحويضة والكلية~حصوة الحالب~التهاب المثانة~التهاب الزائدة|
+2|ولد عمره 14، ألم خصية فجأة~كعده من النوم~استفراغ~الخصية مرفوعة وعرضانية وبدون منعكس المشمرة~الدوبلر: ماكو جريان دم|التواء الخصية~التهاب البربخ~حصوة الحالب~فتق مختنق|
+3|رجل عمره 48، ألم خاصرة وضغط~أبوه كان يغسل كلى~دم بالبول~كتل تنلمس بالجهتين~سونار: أكياس كثيرة بالكليتين|الكلى متعددة الكيسات~سرطان الكلية~حصى الكلى~استسقاء الكلية|
+3|رجل عمره 62 مدخن، دم بالبول بدون ألم~دم من أول البول لآخره~اشتغل بمصنع أصباغ~فحص البطن طبيعي~تنظير: كتلة حليمية|سرطان المثانة~التهاب المثانة~حصوة المثانة~تضخم البروستات|
+3|شاب عمره 24، سعال دم وبول أحمر~مدخن~تعب وشحوب~كرياتينين يصعد بسرعة~ترسب خطي لأجسام ضد الغشاء القاعدي|متلازمة غودباستشر~الورام الحبيبي ويغنر~الذئبة~السل|
+3|رجل عمره 45، التهاب جيوب مزمن ودم من الأنف~أنفه نزل من النص مثل السرج~سعال دم~فشل كلوي~c-ANCA موجب|الورام الحبيبي مع التهاب الأوعية (ويغنر)~غودباستشر~السل~الساركويد|
+2|امرأة عمرها 24، ألم مفاصل وتعب~طفح على الخدود يزيد بالشمس~تقرحات فم~بروتين بالبول~ANA وanti-dsDNA موجبات|الذئبة الحمراء~الروماتويد~الوردية~داء لايم|
+2|امرأة عمرها 45، ألم وتيبس أصابع~التيبس فوق الساعة بالصبح~بالجهتين وبالمفاصل القريبة~عقيدات بالمرفق~anti-CCP موجب|الروماتويد~الفصال العظمي~النقرس~الذئبة الحمراء|
+1|رجل عمره 54، ألم شديد بإبهام الرجل~صحاه من النوم بعد عزيمة لحم~ما يتحمل حتى الشرشف~المفصل أحمر وحار~بلورات إبرية سالبة الانكسار المزدوج|النقرس~النقرس الكاذب~التهاب مفصل إنتاني~الروماتويد|
+3|امرأة عمرها 70، ركبتها تورمت فجأة~عندها فرط جارات الدرقية~حرارة خفيفة~الأشعة: تكلس الغضروف~بلورات معينية موجبة الانكسار|النقرس الكاذب~النقرس~الفصال العظمي~التهاب مفصل إنتاني|
+3|شاب عمره 23، ألم ظهر من سنة~يزيد بالراحة ويتحسن بالحركة~صار عنده عين حمرة مؤلمة~حركة الظهر محدودة~الرنين: التهاب المفصل الحرقفي العجزي|التهاب الفقار المقسط~انزلاق غضروفي~سل العمود الفقري~الروماتويد|
+3|امرأة عمرها 42، أصابعها تبيض وتزرق بالبرد~جلد الأصابع مشدود~ارتجاع وصعوبة بلع~فتحة فمها صغرت~أجسام ضد السنترومير|تصلب الجلد المحدود (CREST)~الذئبة~التهاب الجلد والعضل~داء بورغر|
+3|امرأة عمرها 50، عيونها ناشفة كأن بيها رمل~تشرب ماي ويه كل لگمة~تسوس هواية~الغدد النكفية متضخمة~anti-Ro وanti-La موجبات|متلازمة شوغرن~الساركويد~الروماتويد~جفاف من الأدوية|
+3|شاب عمره 28 من تركيا، تقرحات فم متكررة~تقرحات تناسلية~التهاب عنبية~حبوب مكان وخز الإبرة~HLA-B51 موجب|داء بهجت~الهربس~داء كرون~الزهري|
+3|شاب عمره 25، ركبة متورمة~حرقة بول قبل 3 أسابيع~عيونه حمر~طفح بباطن القدم~HLA-B27 موجب|التهاب المفاصل التفاعلي~التهاب مفصل إنتاني~النقرس~الروماتويد|
+3|امرأة عمرها 55، ما تكدر تقوم من الكرسي~ما بيها ألم واضح~لون بنفسجي حول العيون~حطاطات فوق مفاصل الأصابع~CK عالي|التهاب الجلد والعضل~الوهن العضلي~قصور الدرقية~الذئبة|دور وراها على سرطان.
+3|امرأة عمرها 68، ألم وتيبس بالكتفين والحوض~أكثر شي الصبح~القوة طبيعية~CK طبيعي وESR 80~تتحسن بيوم على جرعة ستيرويد خفيفة|ألم العضلات الروماتزمي~التهاب العضلات~الفيبروميالجيا~الروماتويد|
+2|رجل عمره 30، ركبته حارة ومنتفخة~حرارة 39 ورجفة~ما يحركها أبداً~عنده جرح جلد ملتهب~سائل المفصل: 90 ألف خلية|التهاب مفصل إنتاني~النقرس~الروماتويد~تمزق غضروف|
+2|امرأة عمرها 28، تعب وشحوب~دورتها غزيرة~تشتهي تاكل ثلج~أظافرها مثل الملعقة~فيريتين واطي وخلايا صغيرة|فقر الدم بنقص الحديد~الثلاسيميا~نقص B12~فقر دم الأمراض المزمنة|
+3|رجل عمره 64، تنميل بالرجلين وعدم توازن~لسانه أملس وأحمر~نباتي من 20 سنة~فقد حس الاهتزاز~MCV 118 وعدلات مفرطة التفصص|نقص فيتامين B12~نقص الحديد~اعتلال الأعصاب السكري~نقص الفولات|
+2|شاب عمره 19، ألم عظام شديد~يصير عنده من الصغر~يرقان خفيف~طحاله ما ينشاف بالسونار~لطاخة الدم: خلايا هلالية|فقر الدم المنجلي~الثلاسيميا~ابيضاض الدم~التهاب العظم|
+3|ولد عمره 9، يرقان وبول غامق بعد أكل باگلاء~كان طبيعي أمس~شاحب~أخوه صار عنده نفس الشي~أجسام هاينز باللطاخة|نقص إنزيم G6PD~التهاب الكبد A~فقر الدم المنجلي~الملاريا|
+3|طفل عمره سنة، شحوب شديد~ما يكبر زين~كبد وطحال متضخمين~جبهته بارزة~الرحلان: HbF عالي وماكو HbA|ثلاسيميا بيتا الكبرى~فقر الدم المنجلي~نقص الحديد~ابيضاض الدم|
+3|رجل عمره 68، ألم ظهر ما يروح~فقر دم وتعب~التهابات رئة متكررة~كالسيوم عالي وكلى ضعيفة~الأشعة: بؤر حالة مثقوبة بالجمجمة|الورم النقوي المتعدد~نقائل البروستات~هشاشة العظام~فرط جارات الدرقية|
+3|شاب عمره 22، عقدة رقبة ما توجع~تعرق ليلي ونزول وزن~العقدة توجعه من يشرب كحول~كتلة بالمنصف~الخزعة: خلايا ريد ستيرنبرغ|لمفوما هودجكن~السل~كثرة الوحيدات~الساركويد|
+3|رجل عمره 55، تعب وامتلاء بالبطن~طحاله واصل للحوض~كريات البيض 180 ألف~كل مراحل الخلايا المحببة موجودة~كروموسوم فيلادلفيا|ابيضاض الدم النقوي المزمن~ابيضاض الدم اللمفاوي المزمن~لمفوما~تليف النقي|
+3|رجل عمره 60، حكة بعد الحمام الحار~وجهه أحمر~صداع~طحال متضخم~هيموغلوبين 20 وطفرة JAK2|كثرة الحمر الحقيقية~نقص الأوكسجين المزمن~ورم الكلية~ترسب الأصبغة|
+3|ولد عمره 6، ركبته تورمت بعد ضربة خفيفة~خاله عنده نفس المشكلة~نزف هواية بعد الختان~الصفائح وPT طبيعية~aPTT طويل|الهيموفيليا A~داء فون ويلبراند~ITP~التهاب المفاصل الشبابي|
+3|امرأة عمرها 38، حرارة وتشوش~نقاط حمر بالجلد~صفائح 12 ألف~خلايا مجزأة باللطاخة~ADAMTS13 أقل من 5%|فرفرية TTP~ITP~تخثر منتشر DIC~التهاب السحايا|تبديل البلازما إسعافي.
+2|شاب عمره 18، بلعوم وتعب شديد~حرارة من 10 أيام~عقد خلف الرقبة~طحال متضخم~طلع طفح بعد الأموكسيسيلين|كثرة الوحيدات (EBV)~التهاب اللوز بالعقديات~لمفوما~الإيدز الحاد|
+2|رجل عمره 40، سعال من شهرين~تعرق ليلي ونزول وزن~سعال ويه دم~كان مسجون~الأشعة: تكهف بقمة الرئة|السل الرئوي~سرطان الرئة~ذات الرئة~الساركويد|
+2|رجل عمره 70، حرارة وسعال~بلغم بلون الصدأ~ألم يزيد بالشهيق~خراخر بقاعدة الرئة~الأشعة: تكثف فصي|ذات الرئة بالمكورات الرئوية~السل~انصمام رئوي~قصور القلب|
+3|رجل عمره 58، ذات رئة وإسهال~كان بفندق بيه تبريد مركزي~تشوش وصداع~صوديوم 126~مستضد بالبول موجب|داء الفيالقة~ذات الرئة بالمكورات~المايكوبلازما~السل|
+3|امرأة عمرها 33، سعال ناشف~حبوب حمر مؤلمة بالساقين~عيونها التهبت~كالسيوم عالي~الأشعة: عقد نقيرية متناظرة|الساركويد~السل~لمفوما~داء بهجت|
+3|رجل عمره 65، ضيق نفس يزيد من سنتين~سعال ناشف~تبقرط أصابع~خراخر مثل الفيلكرو بالقاعدتين~CT: خلايا النحل|التليف الرئوي~انتفاخ الرئة~قصور القلب~توسع القصبات|
+3|رجل عمره 70 اشتغل بعزل السفن، ضيق نفس~ألم صدر مستمر~نزول وزن~انصباب جنب دموي~CT: تثخن جنبي عقدي|ورم المتوسطة (ميزوثيليوما)~سرطان الرئة~السل الجنبي~التليف الرئوي|
+2|رجل عمره 66، ضيق نفس من يستلقي~ينام على 3 مخدات~ساقيه وارمة~صوت قلب ثالث وخراخر~BNP عالي وقلب متضخم|قصور القلب~COPD~تشمع الكبد~المتلازمة الكلوية|
+3|رجل عمره 75، إغماء وقت الجهد~ذبحة وضيق نفس~نبض السباتي ضعيف ومتأخر~نفخة انقباضية تنتقل للرقبة~الإيكو: مساحة الصمام 0.7|تضيق الصمام الأبهري~قصور التاجي~اعتلال القلب الضخامي~تضيق السباتي|
+3|لاعب كرة عمره 17، أغمي عليه بالمباراة~عمه مات فجأة شاب~نفخة تزيد بمناورة فالسالفا~تخطيط: ضخامة بطين~الإيكو: حاجز متثخن|اعتلال القلب الضخامي~تضيق الأبهري~متلازمة بروغادا~إغماء وعائي مبهمي|
+3|رجل عمره 35 يتعاطى بالحقن، حرارة من أسبوعين~تعب ورجفة~نزوف خطية تحت الأظافر~نفخة جديدة~زرع الدم: عنقوديات ذهبية|التهاب شغاف القلب~الحمى الرثوية~السل~التهاب التامور|
+3|بنت عمرها 11، مفاصل تتورم وتنتقل~التهاب بلعوم قبل 3 أسابيع~نفخة جديدة~حركات لا إرادية بالإيد~ASO عالي|الحمى الرثوية~التهاب المفاصل الشبابي~الذئبة~داء لايم|
+3|رجل عمره 60 عنده سرطان، ضيق نفس~ضغطه 80/60~أوردة الرقبة بارزة~أصوات القلب خافتة~التخطيط: تبادل كهربائي|اندحاس التامور~استرواح الصدر الضاغط~انصمام رئوي~قصور القلب|ثالوث بيك.
+2|شابة عمرها 22، خفقان يبدأ ويوقف فجأة~يصير من هي مراهقة~نبضها 190 منتظم~يوقف بمناورة فالسالفا~التخطيط: معقد ضيق بدون موجات P|تسرع القلب فوق البطيني~الرجفان الأذيني~نوبة هلع~تسرع البطيني|
+3|شاب عمره 24، نوبات خفقان~التخطيط بين النوبات غريب~PR قصير~موجة دلتا~فد مرة أغمي عليه|متلازمة وولف باركنسون وايت~بروغادا~QT طويل~الرجفان الأذيني|
+3|شاب طويل كلش عمره 21، عدسة عينه متزحزحة~أصابعه طويلة ونحيفة~صدره غاير~أبوه مات بتسلخ الأبهر~الإيكو: جذر أبهر متوسع|متلازمة مارفان~إهلرز دانلوس~كلاينفلتر~بيلة الهوموسيستين|
+3|بنت عمرها 16 ما جتها الدورة~قصيرة~رقبتها مجنّحة~فرق بالضغط بين الإيدين والرجلين~الصبغيات: 45,X|متلازمة تيرنر~متلازمة نونان~المبيض متعدد الكيسات~قصور النخامية|
+3|رجل عمره 32، عقم~طويل وعنده تثدي~خصيتين صغار وصلبات~تستوستيرون واطي وFSH عالي~الصبغيات: 47,XXY|متلازمة كلاينفلتر~متلازمة مارفان~متلازمة كالمان~ورم البرولاكتين|
+3|شاب عمره 19، ما بلغ لهسه~طوله طبيعي~حاسة الشم مفقودة~LH وFSH واطيات~الصبغيات 46,XY|متلازمة كالمان~كلاينفلتر~تأخر البلوغ البنيوي~قصور الدرقية|
+3|امرأة عمرها 31، دورتها انقطعت~حليب من الثدي وهي مو حامل~صداع~فقدان النظر الجانبي~الرنين: كتلة بالنخامية|ورم البرولاكتين~متلازمة شيهان~قصور الدرقية~المبيض متعدد الكيسات|
+3|امرأة عمرها 36، ما كدرت ترضع بعد الولادة~نزفت هواية وقت الولادة~دورتها ما رجعت~تعب وبرد~كل هرمونات النخامية واطية|متلازمة شيهان~ورم البرولاكتين~اكتئاب بعد الولادة~داء أديسون|
+2|امرأة عمرها 26، دورة غير منتظمة~شعر زايد وحب شباب~زيادة وزن~مقاومة إنسولين~سونار: مبيض بيه كيسات محيطية كثيرة|المبيض متعدد الكيسات~كوشنغ~ورم البرولاكتين~قصور الدرقية|
+2|امرأة عمرها 27، ألم أسفل البطن بجهة~دورتها متأخرة 6 أسابيع~نزف خفيف~ضغطها ينزل~حمل موجب والرحم فارغ بالسونار|حمل خارج الرحم~التهاب الزائدة~إجهاض~التواء المبيض|
+2|حامل بالأسبوع 34، صداع ورؤية غبشة~ضغطها 170/110~تورم بالوجه~منعكسات زايدة~بروتين بالبول|ما قبل الإرجاج~الشقيقة~ضغط الحمل البسيط~المتلازمة الكلوية|
+3|حامل بالأسبوع 36، ألم أعلى البطن يمين~غثيان وتعب~ضغطها عالي~انحلال دم وإنزيمات كبد عالية~صفائح 60 ألف|متلازمة HELLP~التهاب المرارة~تشحم الكبد الحملي~التهاب الكبد|
+3|حامل بالأسبوع 33، نزف أحمر بدون ألم~الرحم لين~صار نزف خفيف قبل~الجنين زين~السونار: المشيمة تغطي عنق الرحم|المشيمة المنزاحة~انفكاك المشيمة~تمزق الرحم~ولادة مبكرة|
+3|حامل بالأسبوع 35، ألم بطن شديد ونزف~عندها ضغط~الرحم صلب مثل الخشب~نبض الجنين يتباطأ~بدت عندها اضطرابات تخثر|انفكاك المشيمة~المشيمة المنزاحة~ولادة طبيعية~تمزق الرحم|
+3|حامل بالأسبوع 10، استفراغ شديد~رحمها أكبر من عمر الحمل~نزف مثل حبات العنب~hCG عالي كلش~السونار: عاصفة ثلجية|الحمل العنقودي~حمل توأم~القيء الحملي~إجهاض|
+3|امرأة عمرها 30، دورة مؤلمة كلش~ألم بالجماع~تحاول تحمل من سنتين~الرحم مقلوب وثابت~المنظار: كيسات شوكولاتة|بطانة الرحم المهاجرة~الورم الليفي~التهاب الحوض~المبيض متعدد الكيسات|
+2|شاب عمره 20، صفير وانخفاض ضغط~بعد قرصة زنبور بدقائق~شرى بكل جسمه~شفايفه منفوخة~يتحسن بالإبينفرين|صدمة تأقية~نوبة ربو~إغماء وعائي~وذمة وعائية وراثية|
+3|بنت عمرها 18، تورم وجه متكرر بدون حكة~ألم بطن بنوبات~أمها عندها نفس الشي~ما يستفاد من الأنتي هستامين~C4 واطي|الوذمة الوعائية الوراثية~حساسية طعام~المتلازمة الكلوية~الشرى المزمن|
+3|امرأة عمرها 50، فقاعات بالجلد تنفتح بسهولة~بدأت بتقرحات بالفم~الجلد ينسلخ من يندفع~أجسام ضد الديسموغلين~الخزعة: انفصال داخل البشرة|الفقاع الشائع~الفقعاني الفقاعي~الهربس~ستيفنز جونسون|
+3|شاب عمره 23 بدأ لاموتريجين من أسبوعين~حرارة وحرقة عيون~تقرحات بالفم والعين~طفح مؤلم وينسلخ~أقل من 10% من الجلد منفصل|متلازمة ستيفنز جونسون~الفقاع~الحصبة~الحمى القرمزية|
+2|رجل عمره 35، لويحات حمر بالمرافق والركب~قشور فضية~أظافره منقّرة~تنزف نقط من تشيل القشور~ألم بمفاصل الأصابع البعيدة|الصدفية~الأكزيما~سعفة الجلد~الحزاز المسطح|
+2|رجل عمره 65، ألم حارق بجهة من الصدر~بعد يومين طلعت حويصلات~على شكل حزام~ما تعبر خط الوسط~كان عنده جدري ماء بالصغر|الحزام الناري~الهربس البسيط~التهاب الجلد التماسي~احتشاء القلب|
+2|رجل عمره 60، شامة تتغير من 6 أشهر~حدودها مو منتظمة~لونها أكثر من لون~قطرها 9 ملم~الخزعة: خلايا ميلانية شاذة|الميلانوما~سرطان الخلايا القاعدية~ثؤلول دهني~شامة حميدة|
+3|رجل رجع من أفريقيا، حرارة كل يومين~رجفة وبعدها تعرق~ما أخذ وقاية~شاحب وطحال متضخم~لطاخة سميكة: طفيليات بالكريات|الملاريا~حمى التيفوئيد~حمى الضنك~البروسيلا|
+3|مربي غنم عمره 45، حرارة تروح وتجي~يشرب حليب مو مغلي~تعرق ريحته غريبة~ألم ظهر وخصية~فحص روز بنغال موجب|البروسيلا (الحمى المالطية)~السل~التيفوئيد~الملاريا|
+3|شاب عمره 25، حرارة تصعد يوم بعد يوم~رجع من الهند~نبضه بطيء نسبة للحرارة~بقع وردية بالبطن~زرع الدم: سالمونيلا|حمى التيفوئيد~الملاريا~البروسيلا~الضنك|
+3|طفل من قرية بيها چلاب، اتعض قبل شهر~صار يخاف من الماي~تشنج بالبلعوم~هياج ولعاب هواية~ماكو علاج بعد ما تبدي الأعراض|داء الكلب~الكزاز~التهاب الدماغ بالهربس~تسمم الأتروبين|
+3|فلاح عمره 50، فكه انقفل~جرح رجله من بسمار قبل 10 أيام~ابتسامة غريبة ثابتة~ظهره يتقوس من أي صوت~وعيه صاحي تماماً|الكزاز~داء الكلب~التهاب السحايا~نقص الكالسيوم|
+3|عائلة أكلت معلبات بيتية، الأب ازدواج رؤية~جفونه نازلة~ضعف نازل من الوجه للأطراف~حدقتيه متوسعة~ما بيه حرارة ووعيه زين|التسمم الوشيقي (البوتوليزم)~غيلان باريه~الوهن العضلي~السكتة الدماغية|
+3|رجل عمره 28، صارت عنده قرحة تناسلية ما توجع قبل شهرين~راحت وحدها~هسه طفح بالكفين وباطن القدم~عقد متضخمة~VDRL وTPHA موجبات|الزهري الثانوي~الهربس التناسلي~الحصبة~الوردية النخالية|
+3|راعي عمره 38، ألم أعلى البطن يمين~يعيش ويه الچلاب والغنم~كبده متضخم~حمضات عالية شوية~السونار: كيس بداخله كيسات بنات|الكيسة المائية~خراج الكبد الأميبي~سرطان الكبد~كيس بسيط|لا تبزلها بدون احتياطات، ممكن تسوي صدمة تأقية.
+3|مزارع وصل غمگان، لعابه ودموعه تسيل~كان يرش مبيد~حدقتيه مثل رأس الدبوس~صفير ونبض بطيء~يتحسن بالأتروبين|تسمم الفوسفات العضوي~تسمم الأفيون~نوبة ربو~نقص السكر|
+3|شاب لگوه فاقد الوعي، تنفسه 5 بالدقيقة~حدقتيه كلش ضيقة~آثار إبر بذراعه~نبضه بطيء~صحى بالنالوكسون|جرعة أفيون زايدة~تسمم البنزوديازيبين~تسمم الفوسفات العضوي~نزف الجسر|
+3|عائلة كاملة صداع وغثيان بالشتا~عدهم صوبة بغرفة مسدودة~يتحسنون من يطلعون~مقياس الأوكسجين طبيعي 98%~الكاربوكسي هيموغلوبين 30%|تسمم أول أوكسيد الكربون~التسمم الغذائي~الإنفلونزا~الشقيقة|
+3|بنت عمرها 17، أخذت حبوب قبل 3 أيام~أول يوم بس غثيان~هسه يرقان وألم كبد~ALT 9000 وINR 5~العلاج المبكر كان N-أسيتيل سيستئين|تسمم الباراسيتامول~التهاب الكبد A~تسمم الأسبرين~داء ويلسون|
+3|رجل عمره 30، طنين وتنفس سريع~أخذ حبوب مسكن هواية~حرارة وتعرق~قلاء تنفسي ويه حماض استقلابي سوا~يتحسن بقلونة البول|تسمم الأسبرين~تسمم الباراسيتامول~حماض كيتوني~نوبة هلع|
+3|رجل بالعناية ياخذ هالوبيريدول، حرارة 41~تصلب عضلات شديد~تشوش~ضغط ونبض متقلب~CK 15 ألف|المتلازمة الخبيثة للذهان~متلازمة السيروتونين~فرط الحرارة الخبيث~التهاب السحايا|
+3|شاب بنص العملية بعد السيفوفلورين، CO2 يصعد~عضلات الفك تصلبت~حرارته تصعد بسرعة~بوتاسيوم عالي~يتحسن بالدانترولين|فرط الحرارة الخبيث~المتلازمة الخبيثة للذهان~عاصفة الدرقية~إنتان الدم|
+3|شاب انكسر ساقه، ألم أكبر من المتوقع~الألم يزيد بتحريك الأصابع~الساق مشدودة~تنميل بالقدم~ضغط الحيز 45 ملم|متلازمة الحيز~خثار وريدي عميق~التهاب النسيج~انقطاع الشريان|
+3|رجل عمره 27 بعد كسر الفخذ بيومين~ضيق نفس~تشوش~نقاط حمر بالإبط والصدر~أوكسجينه نازل والأشعة منتشرة|الانصمام الدهني~انصمام رئوي خثري~ذات الرئة~التهاب السحايا|
+3|رجل عمره 50 سكري، ألم رجل شديد مو متناسب~احمرار ينتشر بسرعة~فقاعات وفرقعة تحت الجلد~ضغطه واطي~CT: غاز بالأنسجة|التهاب اللفافة الناخر~التهاب النسيج الخلوي~خثار وريدي~النقرس|
+2|امرأة عمرها 70، وقعت على إيدها~ألم بالرسغ~دورتها انقطعت من 20 سنة~شكل الرسغ مثل شوكة الأكل~الأشعة: كسر كعبرة مع انزياح ظهري|كسر كوليس~كسر سميث~كسر الزورقي~خلع الرسغ|
+3|ولد عمره 13 سمين، يعرج~ألم بالركبة وفحصها طبيعي~الألم من أسابيع~الورك يلف لبره من يثنيه~الأشعة: رأس الفخذ مثل الآيس كريم الواقع|انزلاق مشاشة رأس الفخذ~داء بيرثيس~التهاب الورك العابر~التهاب مفصل إنتاني|
+3|ولد عمره 15، ألم فوق الركبة بالليل~من شهرين~كتلة صلبة~ALP عالي~الأشعة: شكل شروق الشمس ومثلث كودمان|الساركوما العظمية~ساركوما يوينغ~التهاب العظم~داء أوزغود|`;
+const ZOOM_KIND = {animal:['حيوان', 'شنو هذا الحيوان؟'], food:['أكلة', 'شنو هاي الأكلة؟'], plant:['ثمار ونباتات', 'شنو هاي الثمرة أو النبتة؟'], place:['معالم', 'شنو هذا المعلم؟'], med:['طب', 'شنو هاي الأداة الطبية؟'], thing:['أشياء', 'شنو هذا الشي؟']};
+{
+  const Z = ZOOM_DB.split('\n').map(l => { const [g, a, v, f, r, u] = l.split('|'); return {g, a, v:+v, f:f.split(',').map(Number), r:+r, u}; });
+  // الخيارات الغلط من الجيران بنفس القائمة لأنهم الأقرب بالشكل (القطط الكبيرة سوا، الآلات الموسيقية سوا…)
+  BANK.zoom = Z.map((z, i) => { const id = 'zm' + i, r = seeded(id + '·'), w = []; for (let k = 0; k < 6; k++) r(); const near = Z.map((x, j) => [x, Math.abs(i - j)]).filter(([x, d]) => d && x.g === z.g).sort((a, b) => a[1] - b[1]).slice(0, 8).map(x => x[0].a); while (w.length < 3) w.push(near.splice(Math.floor(r() * near.length), 1)[0]); return {id, lvl:z.v, q:ZOOM_KIND[z.g][1], topic:ZOOM_KIND[z.g][0], zoom:z, o:[z.a, ...w], hint:'', note:''}; });
+  BANK.patient = PATIENT_DB.split('\n').map((l, i) => { const [v, c, o, note] = l.split('|'); return {id:'pt' + i, lvl:+v, q:'شنو تشخيص المريض؟', clues:c.split('~'), o:o.split('~'), hint:'', note}; });
+}
 const Q = []; for (const cat in BANK) for (const q of BANK[cat]) Q.push(prepCapital(prepColors(Object.assign({cat}, q))));
 const QBY = Object.fromEntries(Q.map(q => [q.id, q]));
 const RD = Object.fromEntries(ROUNDS.map(r => [r.id, r]));
 const qType = q => q.snum ? 'snum' : q.relay ? 'relay' : q.iclock ? 'iclock' : q.maze ? 'maze' : q.escape ? 'escape' : q.target ? 'target' : q.letters ? 'letters' : q.secret ? 'secret' : q.map ? 'tmap' : q.wordle ? 'wordle' : q.chain ? 'chain' : q.alike ? 'alike' : q.wrote ? 'wrote' : q.tclock ? 'tclock' : q.truth ? 'truth' : q.spy ? 'spy' : q.lie ? 'liar' : q.who ? 'who' : q.react ? 'react' : q.items ? 'list' : q.num != null ? 'num' : q.order ? 'order' : q.tf ? 'rapid' : q.words ? 'describe' : q.w ? 'reverse' : q.ex ? 'auction' : q.bomb ? 'bomb' : q.mem ? 'memory' : q.draw ? 'draw' : 'mcq';
 const revSpell = w => Array.from(w).reverse().filter(ch => ch !== ' ').join(' ');   // حروف الكلمة مقلوبة ومفصولة
-const stages = q => q.clues ? q.clues.length : (q.flag && q.cat === 'flags') ? TILE_STEPS.length : 0;
+const ZOOM_STEPS = [8, 4.6, 2.8, 1.7, 1];
+const stages = q => q.zoom ? ZOOM_STEPS.length : q.clues ? q.clues.length : (q.flag && q.cat === 'flags') ? TILE_STEPS.length : 0;
 function flagTiles(q, c){
   const all = c.stage === 'judge' || c.stage === 'done' || c.stage === 'steal';
   const shown = all ? 12 : TILE_STEPS[Math.min(TILE_STEPS.length - 1, c.clueN - 1)];
@@ -11150,7 +11679,7 @@ function buildRound(){
   const ids = drawQuestions(def, def.count ? Math.round(def.count(S.settings.perTeam) * S.teams.length / 2) : S.settings.perTeam * S.teams.length);
   ids.sort((a, b) => QBY[a].lvl - QBY[b].lvl);   // من الأسهل للأصعب، وكل سؤالين متقاربين
   S.imp = []; if (TIERS().includes(4)) { const h = ids.filter(id => QBY[id].lvl === 3 && qType(QBY[id]) === 'mcq' && !QBY[id].scene); S.imp = TIERS().includes(3) ? h.filter((_, i) => i % 2) : h; }
-  S.plan = ids; S.res = []; S.i = 0; S.first = S.r % S.teams.length; S.cur = null; S.phase = 'intro';
+  S.plan = ids; zoomPre(); S.res = []; S.i = 0; S.first = S.r % S.teams.length; S.cur = null; S.phase = 'intro';
   if (S.settings.llMode === 'round') S.teams.forEach(t => t.ll = freshLL());
 }
 function newCur(id, team){
@@ -11188,7 +11717,7 @@ function startQuestion(){
   S.phase = 'question'; if (S.cur.stage === 'answer') timerStart(); save(); render();
 }
 const roundDef = () => RD[S.rounds[S.r]];
-const cluePts = c => CLUE_POINTS[Math.min(CLUE_POINTS.length - 1, Math.max(0, c.clueN - 1 - c.freeN))];
+const cluePts = c => cpOf(QBY[c.id])[Math.min(cpOf(QBY[c.id]).length - 1, Math.max(0, c.clueN - 1 - c.freeN))];
 function basePts(){
   const c = S.cur, q = QBY[c.id];
   if (c.lock != null) return c.lock;   // النقاط تُثبَّت لحظة الإجابة
@@ -11738,7 +12267,7 @@ const pname = k => PL[k] ? PL[k].name : '؟';
 const pteam = k => PL[k] ? PL[k].team : 0;
 const teamNames = () => S ? S.teams.map(t => t.name) : P.names.slice(0, NT()).map((n, i) => (n || '').trim() || DEFAULTS.names[i]);
 // فقرات تشتغل ويه 3 فرق (الباقي مبني على فريقين بالضبط: جرس، قنبلة، مزاد، وفقرات الجوال الجماعية)
-const TEAM3_OK = ['safe','mines','tower','conquer','abbr','witness','general','brands','babhara','shapes','match','rule','hot','wiki','geomap','whoami','links','flags','flagcolors','capitals','pickfor','iq','logic','seqs','calc','anagram','odd','describe','draw','memory','look','reverse','greed','trust','rapid','football','players','career','lists','hard'];
+const TEAM3_OK = ['zoom','patient','safe','mines','tower','conquer','abbr','witness','general','brands','babhara','shapes','match','rule','hot','wiki','geomap','whoami','links','flags','flagcolors','capitals','pickfor','iq','logic','seqs','calc','anagram','odd','describe','draw','memory','look','reverse','greed','trust','rapid','football','players','career','lists','hard'];
 // «بدون جوال»: نخفي الفقرات اللي تحتاج جوالات (سباق الجرس وراهن على صاحبك يبقون، لأن إلهم أزرار على التابلت)
 const phoneRound = def => NET_TYPES.includes(def.type);
 const roundOk = def => !!def && !(P.hidden || []).includes(def.id) && !(P.deleted || []).includes(def.id) && !(P.play !== 'phone' && phoneRound(def)) &&(!def.net || NET.avail || P.test) && (NT() === 2 || TEAM3_OK.includes(def.id));
@@ -11854,7 +12383,7 @@ const PHONE = {
       if (t !== active) return {k:'wait', vid, title:`دور فريق ${S.teams[active].name}`, text:c.stage === 'steal' ? 'يحاولون سرقة السؤال!' : 'انتظروا دوركم، وخلّوا وجوهكم ثابتة'};
       const voters = teamOnline(active), counts = {};
       voters.forEach(k => { if (c.tv[k] != null) counts[c.tv[k]] = (counts[c.tv[k]] || 0) + 1; });
-      return {k:'tvote', vid:vid + '.' + c.gone.length, prompt:(c.gold ? '⭐ سؤال ذهبي بنقاط مضاعفة! ' : '') + q.q + (q.flag || q.scene || q.fig ? ' (انظروا للتابلت)' : ''), clues:q.clues ? q.clues.slice(0, c.clueN) : null, hint:c.hint && q.hint ? q.hint : '',
+      return {k:'tvote', vid:vid + '.' + c.gone.length, prompt:(c.gold ? '⭐ سؤال ذهبي بنقاط مضاعفة! ' : '') + q.q + (q.flag || q.scene || q.fig || q.zoom ? ' (انظروا للتابلت)' : ''), clues:q.clues ? q.clues.slice(0, c.clueN) : null, hint:c.hint && q.hint ? q.hint : '',
         opts:c.order.filter(oi => !c.gone.includes(oi) && oi !== c.pick).map(oi => ({v:oi, l:q.o[oi], n:counts[oi] || 0, c:c.order.indexOf(oi)})),
         mine:c.tv[key] != null ? c.tv[key] : null, done:voters.filter(k => c.tv[k] != null).length, total:voters.length, steal:c.stage === 'steal',
         ll:c.stage === 'answer' ? LIFES.filter(l => LIFES_FOR.mcq.includes(l.id) && S.teams[active].ll[l.id] && !(l.id === 'hint' && (c.hint || (stages(q) && c.clueN >= stages(q))))).map(l => ({id:l.id, g:l.g, n:l.name})) : [],
@@ -14541,7 +15070,7 @@ function viewHome(){
   </div>`;
 }
 // رقم النسخة: سكربت البناء يكتبه هنا (UTC بصيغة yyyyMMddHHmm)، ويظهر بتوقيت بغداد
-const GAME_VER = '202612201253';
+const GAME_VER = '202612201310';
 function verLabel(){
   const m = /^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/.exec(GAME_VER);
   if (!m) return '';
@@ -14616,11 +15145,13 @@ function viewIntro(){
     rules = [[n, perTeamText(n)], [ltr(LEVEL_POINTS[1] * def.mult + '–' + LEVEL_POINTS[3] * def.mult), 'حسب الصعوبة اللي يختارونها'], [S.settings.time, 'ثانية للإجابة']];
     how = `قبل كل سؤال، الفريق الثاني يختار لكم فئة من ثلاث، ثم الصعوبة: سهل ${ltr(LEVEL_POINTS[1] * def.mult)}، متوسط ${ltr(LEVEL_POINTS[2] * def.mult)}، صعب ${ltr(LEVEL_POINTS[3] * def.mult)}. إذا أخطأتم، الفريق اللي اختار يقدر يسرق السؤال بنص النقاط. يعني الصعب ممكن يكسبكم أكثر، أو يعطيهم فرصة سرقة!`;
   } else {
-    const isClue = def.cats.some(ct => ct === 'players' || ct === 'career' || ct === 'whoami' || ct === 'links');
-    const vals = S.plan.flatMap(id => stages(QBY[id]) ? [CLUE_POINTS[0], CLUE_POINTS[CLUE_POINTS.length - 1]] : [LEVEL_POINTS[QBY[id].lvl]]).map(v => v * def.mult);
+    const isClue = def.cats.some(ct => ct === 'players' || ct === 'career' || ct === 'whoami' || ct === 'links' || ct === 'patient');
+    const vals = S.plan.flatMap(id => stages(QBY[id]) ? [cpOf(QBY[id])[0], cpOf(QBY[id]).slice(-1)[0]] : [LEVEL_POINTS[QBY[id].lvl]]).map(v => v * def.mult);
     const lo = Math.min(...vals), hi = Math.max(...vals);
     rules = [[n, perTeamText(n)], [ltr(lo === hi ? lo : lo + '–' + hi), 'نقاط السؤال' + (def.mult > 1 ? ' (مضاعفة)' : '')], [S.settings.time, 'ثانية للإجابة']];
     if (isClue && def.id !== 'hard') how = 'يظهر تلميح واحد في البداية. الفريق يجاوب الآن أو يطلب التلميح التالي، وكل تلميح إضافي ينزّل النقاط.';
+    if (def.id === 'zoom') how = 'صورة مقرّبة كلش، ما يبيّن منها إلا جزء صغير. الفريق يجاوب هسه أو يبعّد الصورة، وكل مرة تبتعد تنزل النقاط: 300 ثم 250 ثم 200 ثم 150 ثم 100.';
+    if (def.id === 'patient') how = 'مريض دخل عليكم. تطلع الشكوى أول، وبعدها التاريخ والفحص والتحاليل وحدة وحدة. التشخيص المبكر نقاطه أعلى: 300 ثم 250 ثم 200 ثم 150 ثم 100.';
     if (def.id === 'links') how = 'يظهر شيء واحد في البداية، والفريق يكتشف ما الذي يجمع الأشياء الثلاثة. يقدر يجاوب الآن أو يطلب الشيء التالي، وكل شيء إضافي ينزّل النقاط: 300 ثم 200 ثم 150.';
     if (def.id === 'flags') how = 'العلم مغطّى بمربعات، ومربعان فقط مكشوفان في البداية. الفريق يجاوب الآن أو يطلب كشف مربعات أكثر، وكل كشف ينزّل النقاط.';
     if (def.id === 'flagcolors') how = 'يظهر اسم الدولة فقط، والفريق يذكر ألوان علمها بالترتيب أو يختار من الأعلام الصغيرة. يُكشف العلم الحقيقي بعد الإجابة.';
@@ -14766,6 +15297,20 @@ function partLook(c, q, def){
         : `ستظهر أشياء واحداً بعد الآخر بسرعة، ثم يأتي سؤال عنها. ركّزوا في الترتيب والألوان والأعداد.`}</div></article>
     <button class="btn primary block" data-act="lShow">${again ? 'أعد العرض' : wit ? 'اعرض المشهد' : pic ? 'اعرض الصورة' : 'شغّل المقطع'}</button>`;
 }
+// زووم: الصورة مقرّبة على نقطة وحدة وتبتعد مرحلة مرحلة
+function zoomBox(q, c){
+  const z = q.zoom, all = c.stage === 'done' || c.stage === 'judge', n = all ? ZOOM_STEPS.length - 1 : Math.min(ZOOM_STEPS.length, c.clueN) - 1;
+  const to = ZOOM_STEPS[n], from = all ? ZOOM_STEPS[Math.min(ZOOM_STEPS.length, c.clueN) - 1] : newClue && n ? ZOOM_STEPS[n - 1] : to;
+  return `<div class="zoomw" style="--r:${z.r}"><img src="https://${esc(z.u)}" alt="" draggable="false" style="--a:${from};--b:${to};transform-origin:${z.f[0]}% ${z.f[1]}%" onerror="zoomFail(this,'${q.id}')"></div>${all ? '<p class="subtle">الصورة من ويكيميديا كومنز</p>' : ''}`;
+}
+const zoomTry = {};
+window.zoomFail = (img, id) => {
+  const c = S && S.cur, k = zoomTry[id] = (zoomTry[id] || 0) + 1;
+  if (k === 1) { setTimeout(() => { img.src = img.src.split('?')[0] + '?r=1'; }, 900); return; }
+  timerStop(); const w = img.parentNode; if (w) w.innerHTML = '<p class="zoomerr">📡 الصورة ما وصلت. هاي الفقرة تحتاج إنترنت. دوسوا «بدّل» أو تخطّوا الفقرة من قائمة المضيف.</p>';
+};
+// نحمّل صور الفقرة كلها من شاشة الشرح حتى تطلع فوراً
+const zoomPre = () => S.plan.forEach(id => { const q = QBY[id]; if (q && q.zoom) { const i = new Image(); i.src = 'https://' + q.zoom.u; } });
 function partMcq(c, q, def){
   if (q.scene && (c.stage === 'ready' || c.stage === 'view')) return partLook(c, q, def);
   const other = opp(c.team), base = basePts(), d = c.dbl ? 2 : 1;
@@ -14773,24 +15318,30 @@ function partMcq(c, q, def){
   const ptsNow = (c.direct || hidden) ? base * 2 * d : base * d;
   let tiles = '';
   if (q.flag && q.cat === 'flags') {
-    const nextRaw = CLUE_POINTS[Math.min(CLUE_POINTS.length - 1, c.clueN - c.freeN)] * def.mult * d * (hidden ? 2 : 1);
+    const nextRaw = cpOf(q)[Math.min(cpOf(q).length - 1, c.clueN - c.freeN)] * def.mult * d * (hidden ? 2 : 1);
     tiles = flagTiles(q, c) + (c.stage === 'answer' ? (c.clueN < stages(q)
       ? `<button class="btn ghost block" data-act="clue">اكشف مربعات أكثر (تنزل النقاط إلى ${ltr(nextRaw)})</button>`
       : `<p class="subtle">العلم مكشوف كاملاً</p>`) : '');
   }
+  if (q.zoom) {
+    const nextRaw = cpOf(q)[Math.min(cpOf(q).length - 1, c.clueN - c.freeN)] * def.mult * d * (hidden ? 2 : 1);
+    tiles = zoomBox(q, c) + (c.stage === 'answer' ? (c.clueN < stages(q)
+      ? `<button class="btn ghost block" data-act="clue">🔍 بعّد الصورة (تنزل النقاط إلى ${ltr(nextRaw)})</button>`
+      : `<p class="subtle">الصورة كاملة</p>`) : '');
+  }
   let clues = '';
   if (q.clues) {
     const n = c.stage === 'done' || c.stage === 'judge' ? q.clues.length : c.clueN;
-    const nextRaw = CLUE_POINTS[Math.min(CLUE_POINTS.length - 1, c.clueN - c.freeN)] * def.mult * d * (hidden ? 2 : 1);
+    const nextRaw = cpOf(q)[Math.min(cpOf(q).length - 1, c.clueN - c.freeN)] * def.mult * d * (hidden ? 2 : 1);
     clues = `<ol class="clues">${q.clues.slice(0, n).map((t, i) => `<li${newClue && i === n - 1 ? ' class="new"' : ''}>${esc(t)}</li>`).join('')}</ol>`
       + (c.stage === 'answer' ? (n < q.clues.length
-        ? `<button class="btn ghost block" data-act="clue">التلميح التالي (تنزل النقاط إلى ${ltr(nextRaw)})</button>`
+        ? `<button class="btn ghost block" data-act="clue">${q.cat === 'patient' ? '🩺 معلومة ثانية عن المريض' : 'التلميح التالي'} (تنزل النقاط إلى ${ltr(nextRaw)})</button>`
         : `<p class="subtle">ظهرت كل التلميحات</p>`) : '');
   }
   const card = `<article class="qcard">
     <div class="meta"><span class="chip">${q.topic ? CAT_NAMES[q.cat] + ' · ' + q.topic : CAT_NAMES[q.cat]}</span>${lvlDots(q.lvl)}<span>${c.imp ? '💀 مستحيل' : LEVEL_NAMES[q.lvl]}</span><span class="pts">${ltr(ptsNow)}</span></div>
     ${c.stage === 'steal' ? `<div class="stealban">سرقة! فريق ${esc(S.teams[other].name)} يجاوب الآن على ${ltr(Math.round(base / 2))} نقطة</div>` : ''}
-    ${catIcon(q.cat)}
+    ${q.zoom ? '' : catIcon(q.cat)}
     <p class="qtext">${esc(q.q)}</p>
     ${q.fig ? `<div class="fig${q.cat === 'geomap' ? ' geofig' : ''}"${q.cat === 'match' ? ' style="--figw:440px"' : q.cat === 'geomap' ? ' style="--figw:520px"' : ''}>${q.fig}</div>` : ''}
     ${tiles || (q.flag ? `<div class="flag">${flagSvg(q.flag)}</div>` : '')}
