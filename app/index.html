@@ -245,7 +245,7 @@ details.panel[open] summary::after{content:"−"}
 .timer.low .num{color:var(--bad)} .timer.low .fill{background:var(--bad)}
 .timer.paused .num{opacity:.5}
 .qcard{background:var(--felt-2);border:1px solid var(--rim);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:12px}
-.scene.clip{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000}.scene.clip iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.scene.clip.bw iframe{filter:grayscale(1) contrast(1.15);transform:scale(1.32);pointer-events:none}.scene.clip .zoomerr{color:#fff;padding:20px;text-align:center}
+.scene.clip{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000}.scene.clip iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.scene.clip.bw iframe{filter:grayscale(1) contrast(1.15);transform:scale(1.32);pointer-events:none}.scene.clip .cliperr{position:absolute;inset:auto 8px 8px;margin:0;padding:10px;border-radius:10px;background:rgba(0,0,0,.8);color:#fff;text-align:center;font-weight:700}.scene.clip .zoomerr{color:#fff;padding:20px;text-align:center}
 .lookbox{background:var(--felt-2);border:1px solid var(--rim);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:12px}
 .scene .emo{font-style:normal;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;line-height:1}
 .scene.pic{display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:8px;direction:ltr}
@@ -15649,7 +15649,7 @@ function viewHome(){
   </div>`;
 }
 // رقم النسخة: سكربت البناء يكتبه هنا (UTC بصيغة yyyyMMddHHmm)، ويظهر بتوقيت بغداد
-const GAME_VER = '202612210941';
+const GAME_VER = '202612210955';
 function verLabel(){
   const m = /^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/.exec(GAME_VER);
   if (!m) return '';
@@ -15856,9 +15856,15 @@ function viewWager(){
 // لقطة هدف من يوتيوب: وقت اللعب بالأسود والأبيض وبدون صوت ومقرّبة حتى تختفي النتيجة والشعارات، وبعد الجواب بالألوان
 function clipHtml(sc, play){
   if (navigator.onLine === false) return `<div class="scene clip"><p class="zoomerr">📡 اللقطات تحتاج نت. وصّلوا التابلت بالنت أو تخطّوا السؤال.</p></div>`;
-  const src = `https://www.youtube.com/embed/${sc.v}?autoplay=1&mute=1&controls=${play ? 0 : 1}&start=${sc.a}&end=${sc.b}&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&disablekb=1&fs=0&cc_load_policy=0`;
-  return `<div class="scene clip${play ? ' bw' : ''}"><iframe src="${src}" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" title="لقطة"></iframe></div>`;
+  // اللقطة تنعرض من صفحة على موقع اللعبة، لأن بعض القنوات ترفض العرض من عنوان التابلت الداخلي 127.0.0.1
+  const host = /^localhost$|github\.io$/.test(location.hostname) ? '' : 'https://sszxalrawi2-netizen.github.io/tahadi/';
+  const src = `${host}clip.html?v=${encodeURIComponent(sc.v)}&a=${sc.a}&b=${sc.b}&c=${play ? 0 : 1}`;
+  return `<div class="scene clip${play ? ' bw' : ''}" data-v="${esc(sc.v)}"><iframe src="${src}" allow="autoplay; encrypted-media" title="لقطة"></iframe></div>`;
 }
+addEventListener('message', e => {
+  const d = e.data; if (!d || !d.clip || !d.err) return;
+  document.querySelectorAll('.scene.clip').forEach(el => { if (el.dataset.v === d.clip && !el.querySelector('.cliperr')) el.insertAdjacentHTML('beforeend', `<p class="cliperr">⚠️ هاي اللقطة ما اشتغلت${d.err === 'net' ? ' (ماكو نت)' : ''}. المضيف يكدر يبدّلها من «بدّل».</p>`); });
+});
 function sceneHtml(sc, play){
   const cell = (e, c, extra = '') => `<span style="background:${TCOL[c][0]};${extra}"><i class="emo">${EMO[e][0]}</i></span>`;
   if (sc.k === 'clip') return clipHtml(sc, play);
