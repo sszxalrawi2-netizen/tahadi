@@ -42,7 +42,7 @@ const cfgSet = (m, k, v) => { HP.cfg[m] = Object.assign({}, HP.cfg[m], {[k]:v});
 
 /* ---------- أي أسئلة تصلح هنا ---------- */
 // السؤال لازم يكون بأربع خيارات. الباقي (رسم، وصف، مافيا...) يبقى بـ«سهرة الفقرات» لأن إله لعبته
-const NO_HUB = new Set(['goals', 'hex', 'safe', 'conquer', 'cipher', 'scale']);
+const NO_HUB = new Set(['films', 'songs', 'goals', 'hex', 'safe', 'conquer', 'cipher', 'scale']);
 const qOk = q => !!q.o && q.o.length === 4 && !NO_HUB.has(q.cat) && qType(q) === 'mcq';
 const qMediaOf = q => q.scene ? 'scene' : q.zoom ? 'zoom' : q.flag || q.fig || q.swatch ? 'pic' : '';
 const hubCats = () => { const c = {}; for (const q of Q) if (qOk(q)) { const x = c[q.cat] = c[q.cat] || {n:0, l:[0, 0, 0, 0]}; x.n++; x.l[q.lvl]++; } return c; };
