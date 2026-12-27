@@ -26,6 +26,17 @@
   --team-a:#ff8a5c; --team-b:#8ea8ff; --team-c:#f5d76e; --good:#46d39a; --bad:#ff5f6d;
 }
 :root{--on:var(--felt)}
+:root[data-theme="arena"]{
+  --felt:#0a0f22; --felt-2:#121b3a; --felt-3:#202d5c; --rim:rgba(158,182,255,.17);
+  --ink:#f4f6ff; --muted:#a3aed3; --brass:#ffc23c; --brass-deep:#d8890a; --brass-ink:#1d1300;
+  --team-a:#ff4d8d; --team-b:#27e0d0; --team-c:#9d7bff; --good:#35e08a; --bad:#ff5468; --on:#070b18;
+}
+:root[data-theme="arena"] #bgfx::before{opacity:1;background:radial-gradient(120vmax 60vmax at 50% -20%,#22347a,transparent 65%),radial-gradient(70vmax 50vmax at 110% 110%,rgba(255,77,141,.18),transparent 65%)}
+:root[data-theme="arena"] .card{background:rgba(18,27,58,.94)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+/* الأونلاين الفردي: النقاط والمركز والترتيب والتلميحات */
+.myrank{margin-inline-start:auto;text-align:end;line-height:1.2}.myrank b{display:block;font-family:var(--display);font-weight:400;font-size:1.6rem;color:var(--brass)}.myrank small{color:var(--muted)}
+.rankl{list-style:none;margin:0;padding:0;display:grid;gap:7px;width:100%;text-align:start}.rankl li{display:flex;gap:12px;align-items:center;padding:9px 14px;border-radius:13px;background:rgba(158,182,255,.09)}.rankl li.mine{box-shadow:inset 0 0 0 2px var(--brass)}.rankl b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rankl i{font-style:normal;font-family:var(--display);color:var(--brass);min-width:1.4em}
+.olclues{margin:0;padding-inline-start:1.4em;line-height:1.7}.names{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.names span{padding:6px 15px;border-radius:99px;background:rgba(158,182,255,.12)}
 :root[data-theme="fun"]{
   --felt:#fff6e8; --felt-2:#ffffff; --felt-3:#ffe7cc; --rim:#f0dcc0;
   --ink:#3b2a1a; --muted:#8a7660; --brass:#ff6b2c; --brass-deep:#d4480f; --brass-ink:#ffffff;
@@ -348,6 +359,7 @@ const PCOL = ['#f7f3ff', '#ff6b6b', '#3fd0e0', '#46e0a0', '#ffc94a'];   // نف�
 // وضع التجربة: الصفحة تعمل داخل إطار على التابلت، وتتكلم مع اللعبة مباشرة بدل الشبكة
 const EMBED = qs.get('embed') === '1';
 let me = EMBED ? {key:qs.get('key'), name:qs.get('name') || 'لاعب', team:+qs.get('team') || 0} : store.get();   // {key, name, team}
+const HUBBACK = qs.get('hub') === '1' ? '<a class="link" href="./" style="text-align:center">رجوع لرئيسية اللعبة</a>' : '';
 let ws = null, online = false, view = null, editing = !me, draftTeam = me ? me.team : null;
 let local = {vid:null};             // حالة محلية لكل شاشة (ضغطت، أرسلت...)
 let reactT0 = 0;
@@ -413,7 +425,7 @@ function vibFx(){
   if (v.card && v.vid !== prev.vid) { const won = v.scores && v.scores[t] > v.scores[1 - t]; vib(won ? [120, 70, 120, 70, 400] : [400]); return; }
   if (d > 0) vib([80, 60, 80]);
   else if (d < 0) vib(250);
-  else if (v.vid !== prev.vid && INPUT_K(v) && !INPUT_K(prev)) { vib(200); turnFlash(); }
+  else if (v.vid !== prev.vid && INPUT_K(v) && !INPUT_K(prev)) { vib(v.ffa ? 60 : 200); if (!v.ffa) turnFlash(); }
 }
 let turnH = null;
 function turnFlash(){
@@ -469,7 +481,8 @@ function header(){
   const teams = (view && view.teams) || [];
   const sc = view && view.scores;
   return `<div class="top" style="--tc:${me ? TC[me.team] : 'var(--ink)'}">
-    <div class="me"><b>${me ? esc(me.name) : 'تحدي الخميس'}</b><small>${me && teams[me.team] ? 'فريق ' + esc(teams[me.team]) : (online ? 'متصل بالتابلت' : 'غير متصل')}</small></div>
+    <div class="me"><b>${me ? esc(me.name) : 'تحدي الخميس'}</b><small>${view && view.ffa ? (online ? 'متصل بالغرفة' : 'غير متصل') : me && teams[me.team] ? 'فريق ' + esc(teams[me.team]) : (online ? 'متصل بالتابلت' : 'غير متصل')}</small></div>
+    ${view && view.me2 && me && !editing ? `<div class="myrank"><b>${ltr(view.me2.s.toLocaleString('en-US'))}</b><small>المركز ${ltr(view.me2.r)} من ${ltr(view.me2.n)}</small></div>` : ''}
     ${sc ? `<div class="scores">${sc.map((s, i) => `<span style="color:${TC[i]}">${ltr(s)}</span>`).join('')}</div>` : ''}
   </div>`;
 }
@@ -481,8 +494,8 @@ function joinForm(){
   <div class="card">
     <label class="label" for="nm">اسمك</label>
     <input class="field" id="nm" maxlength="16" autocomplete="off" value="${esc(me ? me.name : '')}" placeholder="اكتب اسمك">
-    <span class="label">اختر فريقك</span>
-    <div class="teams">${teams.map((t, i) => `<button class="tpick" style="--tc:${TC[i]}" data-act="team" data-t="${i}" aria-pressed="${draftTeam === i}">${esc(t)}</button>`).join('')}</div>
+    ${view && view.ffa ? '' : `<span class="label">اختر فريقك</span>
+    <div class="teams">${teams.map((t, i) => `<button class="tpick" style="--tc:${TC[i]}" data-act="team" data-t="${i}" aria-pressed="${draftTeam === i}">${esc(t)}</button>`).join('')}</div>`}
     <button class="btn primary" data-act="join">دخول</button>
   </div>`;
 }
@@ -493,12 +506,12 @@ function roomForm(){
     <label class="label" for="rm">رمز الغرفة (يظهر على التابلت)</label>
     <input class="field" id="rm" inputmode="numeric" pattern="[0-9]*" maxlength="7" autocomplete="off" placeholder="000000" dir="ltr" style="letter-spacing:.2em;font-size:1.8rem">
     <button class="btn primary" data-act="room">دخول الغرفة</button>
-  </div>`;
+  </div>${HUBBACK}`;
 }
 function body(){
   if (NETPAGE && !room) return roomForm();
   if (!online && NETPAGE) return waiting(rstate === 'wait' ? 'نبحث عن التابلت' : 'نتصل عبر الإنترنت', `غرفة ${ltr(room)}. تأكد أن عندك إنترنت، وأن اللعبة مفتوحة على التابلت.`)
-    + '<button class="link" data-act="unroom">تغيير رمز الغرفة</button>';
+    + '<button class="link" data-act="unroom">تغيير رمز الغرفة</button>' + HUBBACK;
   if (!online) return waiting('نتصل بالتابلت', 'تأكد أن جوالك على نفس الواي فاي.');
   if (editing || !me) return joinForm();
   if (!view) return waiting('ننتظر التابلت', '');
@@ -507,8 +520,9 @@ function body(){
     case 'join': return joinForm();
     case 'lobby': return `<div class="card center"><span class="label">أنت في فريق</span><h1 style="color:${TC[me.team]}">${esc(v.teams[me.team])}</h1><p class="muted" style="margin:0">انتظر حتى يبدأ المضيف اللعبة.</p></div>
       ${EMBED ? '' : '<button class="link" data-act="edit">تغيير الاسم أو الفريق</button>'}`;
+    case 'lobby2': return `<div class="card center"><span class="label">إنت داخل الغرفة</span><h2>ننتظر صاحب الغرفة يبدي</h2><div class="names">${(v.names || []).map(n => `<span>${esc(n)}</span>`).join('')}</div></div>${EMBED ? '' : '<button class="link" data-act="edit">تغيير الاسم</button>'}`;
     case 'wait': return waiting(esc(v.title || 'انظروا إلى التابلت'), esc(v.text || ''));
-    case 'info': return `<div class="card center">${v.label ? `<span class="label">${esc(v.label)}</span>` : ''}<div class="big ${v.tone || ''}">${esc(v.big)}</div>${v.text ? `<p class="muted" style="margin:0">${esc(v.text)}</p>` : ''}</div>`
+    case 'info': return `<div class="card center">${v.label ? `<span class="label">${esc(v.label)}</span>` : ''}<div class="big ${v.tone || ''}">${esc(v.big)}</div>${v.text ? `<p class="muted" style="margin:0">${esc(v.text)}</p>` : ''}${v.rank ? `<ol class="rankl">${v.rank.map((r, i) => `<li class="${r.me ? 'mine' : ''}"><i>${i + 1}</i><b>${esc(r.n)}</b><span>${ltr(r.s.toLocaleString('en-US'))}</span></li>`).join('')}</ol>` : ''}</div>`
       + (v.card ? `<button class="btn primary" data-act="card">📸 صورة النتيجة</button>${v.card.lg ? `<p class="muted center" style="margin:0">${esc(v.card.lg)}</p>` : ''}${local.cardUrl ? `<img class="cardimg" src="${local.cardUrl}" alt="صورة النتيجة"><button class="btn" data-act="cardSave">💾 احفظها أو أرسلها للواتساب</button>` : ''}` : '');
     case 'buzz': return `<p class="prompt" style="text-align:center">${esc(v.prompt || 'اضغط عندما تعرف الجواب!')}</p>
       <button class="buzz" style="--tc:${TC[me.team]}" data-act="buzz" ${local.sent ? 'disabled' : ''}>${local.sent ? 'ضغطت!' : 'اضغط'}</button>`;
@@ -525,7 +539,7 @@ function body(){
       <div class="opts">${v.opts.map((o, i) => `<button class="opt" data-act="vote" data-v="${esc(o.v)}" aria-pressed="${v.mine === o.v}"><span class="k">${LET[i] || i + 1}</span><span>${esc(o.l)}</span></button>`).join('')}</div>
       ${v.mine != null ? '<p class="muted" style="text-align:center;margin:0">وصل صوتك، وتقدر تغيّره قبل انتهاء الوقت.</p>' : ''}`;
     case 'choice': return `${v.head || v.note ? `<div class="card center" style="padding:10px;gap:4px">${v.head ? `<span class="label">${esc(v.head)}</span>` : ''}${v.note ? `<b class="${v.tone || ''}">${esc(v.note)}</b>` : ''}${v.sub ? `<small class="muted">${esc(v.sub)}</small>` : ''}</div>` : ''}
-      <p class="prompt">${esc(v.prompt)}</p>
+      <p class="prompt">${esc(v.prompt)}</p>${v.clues && v.clues.length ? `<ol class="olclues">${v.clues.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}
       <div class="opts">${v.opts.map((o, i) => {
         const cls = v.right != null ? (i === v.right ? 'right' : i === v.mine ? 'wrong' : '') : '';
         return `<button class="opt ${cls}" data-act="choice" data-v="${i}" aria-pressed="${v.mine === i}" ${v.mine != null || v.right != null ? 'disabled' : ''}><span class="k">${LET[i]}</span><span>${esc(o)}</span></button>`;
@@ -814,6 +828,7 @@ app.addEventListener('click', e => {
   else if (a === 'join') {
     const name = (document.getElementById('nm').value || '').trim().slice(0, 16);
     if (!name) { document.getElementById('nm').focus(); return; }
+    if (view && view.ffa && draftTeam == null) draftTeam = 0;   // الأونلاين الفردي: كل واحد يلعب لنفسه
     if (draftTeam == null) { alert('اختر فريقك'); return; }
     me = {key: me ? me.key : Math.random().toString(36).slice(2) + Date.now().toString(36), name, team: draftTeam};
     store.set(me); editing = false; hello(); render();

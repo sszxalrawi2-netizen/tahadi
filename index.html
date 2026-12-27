@@ -807,6 +807,8 @@ html body{background-image:none!important;background-attachment:scroll!important
 .toast{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--on);padding:10px 16px;border-radius:12px;font-weight:700;z-index:40;max-width:calc(100% - 32px);text-align:center}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
+<link rel="stylesheet" href="hub/hub.css">
+<link rel="stylesheet" href="hub/show.css">
 
 <div id="bgfx" aria-hidden="true"><b></b></div>
 <div class="wrap"><div id="app"></div></div>
@@ -12085,7 +12087,7 @@ function sfx(kind){
       const o = ac.createOscillator(), g = ac.createGain();
       o.type = type; o.frequency.value = f;
       g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
-      o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d + .03);
+      o.connect(g).connect(window.sfxBus ? sfxBus() : ac.destination); o.start(t); o.stop(t + d + .03);
       t += d * .9;
     }
   } catch(e){}
@@ -12127,7 +12129,7 @@ function musTick(c){
   try {
     ac = ac || new (window.AudioContext || window.webkitAudioContext)();
     if (ac.state === 'suspended') ac.resume();
-    if (!MUS.out) { MUS.out = ac.createGain(); MUS.out.gain.value = .8; MUS.comp = MUS.comp || (() => { const k = ac.createDynamicsCompressor(); k.threshold.value = -16; k.ratio.value = 5; k.connect(ac.destination); return k; })(); MUS.out.connect(MUS.comp); MUS.next = ac.currentTime + .05; MUS.step = 0; }
+    if (!MUS.out) { MUS.out = ac.createGain(); MUS.out.gain.value = .8; MUS.comp = MUS.comp || (() => { const k = ac.createDynamicsCompressor(); k.threshold.value = -16; k.ratio.value = 5; k.connect(window.musBus ? musBus() : ac.destination); return k; })(); MUS.out.connect(MUS.comp); MUS.next = ac.currentTime + .05; MUS.step = 0; }
     const left = c.timeLeft / 1000, p = MUS.p = 1 - Math.max(0, Math.min(1, c.timeLeft / c.max));
     MUS.out.gain.setTargetAtTime(1 + p * .4, ac.currentTime, .2);
     MUS.bpm = left <= 5 ? 176 : 84 + p * 72;
@@ -15211,7 +15213,7 @@ function phonesUI(){
    المتصفح يضيّع الضغطة إذا الزر تحرك تحت الإصبع، أو الإصبع/الماوس زحف شوية، أو انرسمت الشاشة من جديد بنص الضغطة.
    هنا نتذكر الزر اللي انضغط، وإذا ما وصلته الضغطة العادية نوصّلها إحنا، مرة وحدة بس */
 (() => {
-  const SEL = '[data-act],[data-ph]', NATIVE = 'input,select,textarea,a,summary,canvas';
+  const SEL = '[data-act],[data-ph],[data-h]', NATIVE = 'input,select,textarea,a,summary,canvas';
   let p = null, until = 0;
   const key = el => el.tagName + JSON.stringify(el.dataset);
   const live = q => { if (q.el.isConnected) return q.el; const k = key(q.el); return [...document.querySelectorAll(SEL)].filter(e => key(e) === k).map(e => { const r = e.getBoundingClientRect(); return [e, Math.hypot(r.left + r.width / 2 - q.cx, r.top + r.height / 2 - q.cy)]; }).sort((a, b) => a[1] - b[1]).map(x => x[0])[0]; };
@@ -15638,7 +15640,7 @@ function viewHome(){
   </div>`;
 }
 // رقم النسخة: سكربت البناء يكتبه هنا (UTC بصيغة yyyyMMddHHmm)، ويظهر بتوقيت بغداد
-const GAME_VER = '202612211053';
+const GAME_VER = '202612271208';
 function verLabel(){
   const m = /^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/.exec(GAME_VER);
   if (!m) return '';
@@ -17633,3 +17635,13 @@ setTimeout(() => { geoRefresh(false); wdRefresh(false); }, 3000);
 window.addEventListener('online', () => wdRefresh(false));
 netInit();
 </script>
+<!-- الواجهة الجديدة والمحرك. سكربت البناء يدمجهن داخل الملف -->
+<script src="hub/data.js"></script>
+<script src="hub/icons.js"></script>
+<script src="hub/sound.js"></script>
+<script src="hub/engine.js"></script>
+<script src="hub/ui.js"></script>
+<script src="hub/online.js"></script>
+<script src="hub/admin.js"></script>
+<script src="hub/show.js"></script>
+<script src="hub/boot.js"></script>
